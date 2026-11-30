@@ -7,7 +7,7 @@
 <h1 align="center">DeepSeek Harness Tauri Desktop</h1>
 
 <p align="center">
-  Run <a href="https://github.com/deepseek-ai/deepseek-harness">DSH XC</a> on your desktop —<br />
+  Run <a href="https://github.com/Chenxiaoliu77/dsh-xc-src">DSH XC</a> on your desktop —<br />
   no manual Node.js, pnpm, or Docker setup; standard installs may need network initialization on first launch.
 </p>
 

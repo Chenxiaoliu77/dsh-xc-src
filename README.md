@@ -7,7 +7,7 @@
 <h1 align="center">DSH XC 桌面版</h1>
 
 <p align="center">
-  在桌面上运行 <a href="https://github.com/deepseek-ai/deepseek-harness">DSH XC</a> ——<br />
+  在桌面上运行 <a href="https://github.com/Chenxiaoliu77/dsh-xc-src">DSH XC</a> ——<br />
   无需手动安装 Node.js、pnpm 或 Docker；普通安装首次启动可能需要联网初始化。
 </p>
 
