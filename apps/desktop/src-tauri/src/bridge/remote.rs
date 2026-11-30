@@ -19,6 +19,7 @@ const REMOTE_ENDPOINTS: &[&str] = &[
     "GET /api/tauri/remote/core/profiles",
     "GET /api/tauri/remote/core/tasks/events",
     "GET /api/tauri/remote/core/versions",
+    "POST /api/tauri/remote/core/activate",
     "POST /api/tauri/remote/core/install",
     "GET /api/tauri/remote/session/role",
     "GET /api/tauri/remote/settings",
@@ -54,8 +55,11 @@ fn remote_timeout(method: &reqwest::Method, path: &str) -> Duration {
         Duration::from_secs(REMOTE_CORE_READ_TIMEOUT_SECS)
     } else if method == reqwest::Method::GET {
         Duration::from_secs(10)
-    } else if path == "/api/tauri/remote/core/install" {
-        // 下载在插件侧异步执行，这里只等受理，超时不该把已经开始的下载判成失败。
+    } else if matches!(
+        path,
+        "/api/tauri/remote/core/install" | "/api/tauri/remote/core/activate"
+    ) {
+        // 下载与切换都在插件侧异步执行，这里只等受理，超时不该把已经开始的操作判成失败。
         Duration::from_secs(30)
     } else {
         Duration::from_secs(600)

@@ -1,4 +1,5 @@
-import { REMOTE_ROOT } from '../config/constants'
+import { BOOTSTRAP_LOG_PREFIX, REMOTE_ROOT } from '../config/constants'
+import { remoteSlotClaimShell } from '../utils/instance'
 
 const COPY_MARKER = '__DSH_COPY__'
 const DIR_MARKER = '__DSH_DIR__'
@@ -109,4 +110,43 @@ function finishCopy(raw: { name: string, dir: string, entry: string, pkg: string
   if (typeof parsed !== 'object' || parsed === null || !('version' in parsed) || typeof parsed.version !== 'string' || parsed.version === '')
     return { ...copy, unreadable: 'REMOTE_DSH_PACKAGE_INVALID: 包元数据缺少版本号' }
   return { ...copy, version: parsed.version }
+}
+export function buildCoreActivateScript(slot: string): string {
+  if (!/^[\w.-]+$/u.test(slot))
+    throw new Error(`REMOTE_CORE_SLOT_INVALID: 非法版本目录名 ${slot}`)
+  if (slot === 'dsh') {
+    return [
+      'set -eu',
+      `log() { printf '${BOOTSTRAP_LOG_PREFIX}%s %s\\n' "$1" "$2"; }`,
+      `log install "目标就是当前版本槽位 ${slot}"`,
+    ].join('\n')
+  }
+  return [
+    'set -eu',
+    `ROOT="$HOME/${REMOTE_ROOT}"`,
+    'TMP="$ROOT/tmp/activate.$$"',
+    `SLOT="$ROOT/dependencies/${slot}"`,
+    'ACTIVE="$ROOT/dependencies/dsh"',
+    'mkdir -p "$ROOT/dependencies" "$TMP"',
+    `log() { printf '${BOOTSTRAP_LOG_PREFIX}%s %s\\n' "$1" "$2"; }`,
+    ...remoteSlotClaimShell(slot),
+    'cleanup() { rm -rf "$TMP"; rm -f "$CLAIM"; }',
+    'trap cleanup EXIT',
+    '_pkg() { if [ -f "$1/package.json" ]; then echo "$1/package.json"; elif [ -f "$1/node_modules/@deepseek-ai/dsh/package.json" ]; then echo "$1/node_modules/@deepseek-ai/dsh/package.json"; fi; }',
+    'if [ -z "$(_pkg "$SLOT")" ]; then',
+    `  log failed "REMOTE_CORE_SLOT_MISSING: 版本槽位 ${slot} 不存在或缺少包元数据"`,
+    '  exit 14',
+    'fi',
+    'if [ -L "$ACTIVE" ]; then',
+    '  if [ "$(readlink "$ACTIVE")" = "$SLOT" ]; then',
+    `    log install "版本槽位 ${slot} 已是当前版本"`,
+    '    exit 0',
+    '  fi',
+    '  rm -f "$ACTIVE"',
+    'elif [ -d "$ACTIVE" ]; then',
+    '  mv "$ACTIVE" "$ROOT/dependencies/dsh-prev-$$"',
+    'fi',
+    'ln -s "$SLOT" "$ACTIVE"',
+    `log install "已切换到版本槽位 ${slot}"`,
+  ].join('\n')
 }

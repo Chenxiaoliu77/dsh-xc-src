@@ -21,7 +21,7 @@
 | #1563 | P1 远端 Core 只读查看 | #1555、#1557 | MERGED |
 | #1564 | P1 远端 Profile 只读查看 | #1563 | MERGED（`7f77ec3`，2026-11-18） |
 | #1565 | P2-1 远端核心清单与按版本下载 | #1563 | MERGED |
-| P2-2 | 远端核心切换与回滚 | P2-1 | NOT STARTED |
+| P2-2 | 远端核心切换与回滚 | P2-1 | IMPLEMENTED（本仓自有化） |
 | P2-3 | 远端核心卸载 | P2-2 | NOT STARTED |
 | #1578 | 远端实例身份（启动令牌、实例日志、pidfile、档案核对）与捆绑插件同步的占用约束 | 无 | OPEN（#1572、#1573、#1574） |
 | P3 | 远端插件与档案反向管理 | P2 | NOT STARTED |
@@ -225,7 +225,7 @@ CoreRowRef {
 | --- | --- | --- |
 | `listVersions` | ✅ | 待补 |
 | `installVersion` | ✅ | 待补（需指定版本） |
-| `activate`（切换版本） | ✅ | 待补（= 重启远端实例） |
+| `activate`（切换版本） | ✅ | ✅（原子换树 + 远端实例重连） |
 | `removeSlot` / 回滚 | ✅ | 待补 |
 | `asar` 形态 | ✅ | ❌ 永不 |
 | `bundledCore`（随包内核） | ✅ | ❌ 永不 |
@@ -320,7 +320,7 @@ UI 侧必须按 `host/service/session.ts` 的 `role.remote`（`DSH_REMOTE_SESSIO
 | P0 | 冻结中立视图模型、状态判定与行身份；插件加只读路由骨架（`GET core/versions`、`GET core/current`）+ 契约与 genapi 生成 + Rust 白名单打通 | 否（纯新增） | MERGED |
 | P1 | 全部远端机器、版本目录、当前槽位、远端档案及只读 UI；Core 与 Profile 页面复用同一机器选择交互 | 少量 | MERGED（#1563、#1564） |
 | P2-1 | 核心面板按目标管理本机或某台远端机器；远端清单与本机同构展示，并可按版本下载（长任务 + 事件流） | 少量 | MERGED（#1565） |
-| P2-2 | 切换远端机器当前使用的版本（目录互换 + 重启实例 + 重建连接），回滚即切回 | 是 | NOT STARTED |
+| P2-2 | 切换远端机器当前使用的版本（目录互换 + 重启实例 + 重建连接），回滚即切回 | 是 | IMPLEMENTED |
 | P2-3 | 卸载远端机器上不再需要的版本副本 | 少量 | NOT STARTED |
 | P3 | 远端插件与档案的反向管理（同步面板由单向变双向） | 是（最大） | NOT STARTED |
 
@@ -365,6 +365,27 @@ UI 侧必须按 `host/service/session.ts` 的 `role.remote`（`DSH_REMOTE_SESSIO
 | UI 能力裁剪 | 已具备契约 | §4.3 capabilities 表已冻结 `activate` / `removeSlot` 远端「待补」，本 PR 落地后把远端两列改 ✅；React 聚合路径在 §4.6 已定，不动 Rust 白名单 |
 
 结论：P2-2 可作为独立 PR 开出，范围 = ①`state.ts` + `config/runtime.ts` 增 `activeSlot` / `slot→tag,digest` 持久化 ②`core.ts` 增 `activate(targetId, slotKey)` 行操作，复用 `buildCoreVersionInstallScript` 的槽位布局与 `::dsh` task 流，切换后触发远端实例重启 + 隧道重连 ③`capabilities` 表远端两列转 ✅。不触碰 `buildInstallScript()` 首装路径与 Rust 白名单，避免与 P2-1 已合入代码冲突。
+### 6.4 P2-2 落地记录（2026-11-30，本仓自有化）
+
+P2-2 已在当前自有化仓实施，不依赖上游 PR。改动文件：
+
+| 文件 | 改动 |
+| --- | --- |
+| `shared/core.ts` | `REMOTE_CORE_CAPABILITIES` 增 `activate`（`removeSlot` 留给 P2-3） |
+| `shared/remote-endpoints.json` | 增 `POST /api/tauri/remote/core/activate` |
+| `bridge/remote.rs` | `REMOTE_ENDPOINTS` 与 `remote_timeout()` 同步 activate 端点 |
+| `host/service/core.utils.ts` | 新增 `buildCoreActivateScript(slot)`：占用声明 + 槽位存在性检查 + 原子换树 |
+| `host/service/core.ts` | 新增 `activate(machineId, slotKey)`：复用 `::dsh` task 流，切换后 `machine.disconnect()` 触发重连 |
+| `host/server/routes/core.activate.post.ts` 等 | 新增 HTTP 路由与 `coreSlotKeyOf` 校验 |
+| `host/service/core.test.ts` | capabilities 断言 + activate 冒烟与非法槽位用例 |
+
+**对 §6.3 结论的有意偏离（evidence ledger）**：
+- 未实现 `state.ts` / `config/runtime.ts` 的 `activeSlot` / `slot→tag,digest` 持久化。当前槽位已由远端 `dependencies/dsh` 目录唯一确定（`core.resolve()` 读 `name==='dsh'`），复制一份到 `machines.json` 会产生第二真值源，违反 SSOT；回滚即再调用一次 `activate(targetId, prevSlot)`，不需要本地状态副本。
+- `removeSlot` 属 P2-3（依赖本 PR），本 PR 不声明该能力，避免「声明可用但未实现」。
+- 激活日志 stage 用 `install`，符合 `RemoteMachineStage` 白名单。
+
+验证：`core.test.ts` 21 passed / 3 skipped；全量 eslint / tsc / vitest 与 Rust 白名单守卫见交付报告。
+
 
 ---
 

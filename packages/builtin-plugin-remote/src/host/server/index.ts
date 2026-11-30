@@ -5,6 +5,7 @@ import accessGet from './routes/access.get'
 import accessPost from './routes/access.post'
 import accessTunnelDelete from './routes/access.tunnel.delete'
 import accessTunnelPost from './routes/access.tunnel.post'
+import coreActivatePost from './routes/core.activate.post'
 import coreCurrentGet from './routes/core.current.get'
 import coreInstallPost from './routes/core.install.post'
 import coreProfilesGet from './routes/core.profiles.get'
@@ -41,6 +42,7 @@ export const server = defineWebServer((app) => {
   app.get('/api/tauri/remote/core/current', coreCurrentGet)
   app.get('/api/tauri/remote/core/profiles', coreProfilesGet)
   app.get('/api/tauri/remote/core/versions', coreVersionsGet)
+  app.post('/api/tauri/remote/core/activate', coreActivatePost)
   app.post('/api/tauri/remote/core/install', coreInstallPost)
   app.get('/api/tauri/remote/core/tasks/events', coreTasksEventsGet)
   app.get('/api/tauri/remote/sync/preview', syncPreview)

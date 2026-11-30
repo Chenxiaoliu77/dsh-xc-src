@@ -55,6 +55,7 @@ vi.mock('./machine', () => ({
   machine: {
     openSession: vi.fn(),
     profileName: vi.fn(),
+    disconnect: vi.fn(async () => {}),
   },
 }))
 
@@ -212,7 +213,7 @@ describe('remote core contract', () => {
       scope: 'remote',
       machineId,
       remoteProfile: 'remote',
-      capabilities: ['listVersions', 'installVersion'],
+      capabilities: ['listVersions', 'installVersion', 'activate'],
       platforms: ['linux-x64', 'linux-arm64', 'macos-x64'],
       availability: 'present',
       slots: [{
@@ -353,6 +354,28 @@ describe('remote core contract', () => {
     expect(script).toContain('https://example.test/dsh.zip')
   })
 
+  it('activates a downloaded slot and reconnects the remote instance', async () => {
+    const scripts: string[] = []
+    const session = sessionWithRemote([], { code: 0, stdout: '', stderr: '' }, (command) => {
+      scripts.push(command)
+      return { code: 0, stdout: '::dsh install 已切换到版本槽位 dsh-0.2.3-43000000000\n', stderr: '' }
+    })
+    vi.mocked(machine.openSession).mockResolvedValue(session)
+
+    const accepted = await core.activate(machineId, 'dsh-0.2.3-43000000000')
+    expect(accepted.taskId).toBeTypeOf('string')
+
+    await vi.waitFor(() => {
+      expect(tasks.since(accepted.taskId!).events.some(event => event.terminal === 'success')).toBe(true)
+    })
+    expect(scripts.at(-1)).toContain('SLOT="$ROOT/dependencies/dsh-0.2.3-43000000000"')
+    expect(scripts.at(-1)).toContain('ln -s "$SLOT" "$ACTIVE"')
+    expect(machine.disconnect).toHaveBeenCalledWith(machineId)
+  })
+
+  it('refuses an activate slot key that could escape the dependencies root', async () => {
+    await expect(core.activate(machineId, '../escape')).rejects.toThrow('REMOTE_CORE_SLOT_INVALID')
+  })
   it('refuses a version directory name that could escape the dependencies root', async () => {
     await expect(core.installVersion(machineId, '../escape')).rejects.toThrow('REMOTE_CORE_SLOT_INVALID')
   })
