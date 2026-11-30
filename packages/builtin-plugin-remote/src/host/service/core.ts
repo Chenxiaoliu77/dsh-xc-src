@@ -8,7 +8,7 @@ import { messageOf } from '../../shared/error'
 import { clearCoreInstallTask, coreInstallTask, hostConfig, hostRuntimeGeneration, registerCoreInstallTask } from '../config/runtime'
 import { assertSupportedDshVersion, isPreviewTag, listGithubReleases, MINIMUM_DSH_VERSION, parseVersionFromTag, pkgRepoOf } from '../utils/version'
 import { buildCoreVersionInstallScript, createBootstrapLineDispatcher, describeExecFailure, parseBootstrapLine, planRemoteVersionInstall } from './bootstrap.utils'
-import { buildCoreActivateScript, parseRemoteCopies, remoteCopiesProbeCommand } from './core.utils'
+import { buildCoreActivateScript, buildCoreRemoveSlotScript, parseRemoteCopies, remoteCopiesProbeCommand } from './core.utils'
 import { machine } from './machine'
 import { tasks } from './tasks'
 
@@ -25,6 +25,23 @@ export const core = defineService({
     const abort = new AbortController()
     registerCoreInstallTask(machineId, slotKey, accepted.taskId, abort)
     void activateTask(machineId, slotKey, accepted.taskId, generation, abort)
+    return accepted
+  },
+
+  async removeSlot(machineId: MachineId, slotKey: string): Promise<CoreTaskAccepted> {
+    if (!/^[\w.-]+$/u.test(slotKey))
+      throw new Error(`REMOTE_CORE_SLOT_INVALID: 非法版本目录名 ${slotKey}`)
+    if (slotKey === 'dsh')
+      throw new Error('REMOTE_CORE_ACTIVE_SLOT_UNREMOVABLE: 当前活动槽位 dsh 不可卸载')
+    const existing = coreInstallTask(machineId, slotKey)
+    if (existing !== undefined)
+      return { taskId: existing }
+    const remoteProfile = machine.profileName(machineId)
+    const accepted = tasks.create('removeSlot', remoteCoreTargetId(machineId, remoteProfile))
+    const generation = hostRuntimeGeneration()
+    const abort = new AbortController()
+    registerCoreInstallTask(machineId, slotKey, accepted.taskId, abort)
+    void removeSlotTask(machineId, slotKey, accepted.taskId, generation, abort)
     return accepted
   },
 
@@ -282,6 +299,46 @@ async function activateTask(machineId: MachineId, slotKey: string, taskId: strin
       throw new Error('REMOTE_CORE_ACTIVATE_CANCELLED: 运行时已重置')
     await machine.disconnect(machineId)
     tasks.append(taskId, 'install', `已切换到 ${slotKey}，远端实例正在重连`, { terminal: 'success' })
+  }
+  catch (error) {
+    const message = messageOf(error)
+    tasks.append(taskId, 'failed', message, { terminal: 'failed', reason: message })
+  }
+  finally {
+    abort.signal.removeEventListener('abort', closeOnAbort)
+    await session?.close().catch(() => undefined)
+    clearCoreInstallTask(machineId, slotKey, taskId)
+  }
+}
+
+async function removeSlotTask(machineId: MachineId, slotKey: string, taskId: string, generation: number, abort: AbortController): Promise<void> {
+  let session: RemoteSession | undefined
+  const closeOnAbort = (): void => {
+    void session?.close().catch(() => undefined)
+  }
+  abort.signal.addEventListener('abort', closeOnAbort, { once: true })
+  try {
+    if (generation !== hostRuntimeGeneration())
+      throw new Error('REMOTE_CORE_REMOVE_CANCELLED: 运行时已重置')
+    session = await machine.openSession(machineId, abort.signal)
+    if (generation !== hostRuntimeGeneration())
+      throw new Error('REMOTE_CORE_REMOVE_CANCELLED: 运行时已重置')
+    tasks.append(taskId, 'install', `卸载远端核心版本槽位 ${slotKey}`)
+    const dispatch = createBootstrapLineDispatcher((line) => {
+      const parsed = parseBootstrapLine(line)
+      tasks.append(taskId, parsed.stage, parsed.line)
+    })
+    const result = await session.exec(buildCoreRemoveSlotScript(slotKey), {
+      timeoutMs: hostConfig().installTimeoutMs ?? 1_800_000,
+      onData: chunk => dispatch.push(chunk),
+    })
+    dispatch.flush()
+    if (result.code !== 0) {
+      const stream = result.stderr.trim() === '' ? result.stdout.trim() : result.stderr.trim()
+      const detail = stream === '' ? '(无输出)' : stream.split('\n').slice(-5).join(' | ')
+      throw new Error(`REMOTE_CORE_REMOVE_FAILED: 远端卸载 ${slotKey} 失败（exit ${result.code}）：${detail}`)
+    }
+    tasks.append(taskId, 'install', `已卸载版本槽位 ${slotKey}`, { terminal: 'success' })
   }
   catch (error) {
     const message = messageOf(error)

@@ -213,7 +213,7 @@ describe('remote core contract', () => {
       scope: 'remote',
       machineId,
       remoteProfile: 'remote',
-      capabilities: ['listVersions', 'installVersion', 'activate'],
+      capabilities: ['listVersions', 'installVersion', 'activate', 'removeSlot'],
       platforms: ['linux-x64', 'linux-arm64', 'macos-x64'],
       availability: 'present',
       slots: [{
@@ -376,6 +376,45 @@ describe('remote core contract', () => {
   it('refuses an activate slot key that could escape the dependencies root', async () => {
     await expect(core.activate(machineId, '../escape')).rejects.toThrow('REMOTE_CORE_SLOT_INVALID')
   })
+
+  it('removes an inactive slot and reports the task result', async () => {
+    const scripts: string[] = []
+    const session = sessionWithRemote([], { code: 0, stdout: '', stderr: '' }, (command) => {
+      scripts.push(command)
+      return { code: 0, stdout: '::dsh install 已卸载版本槽位 dsh-0.2.2-43000000000\n', stderr: '' }
+    })
+    vi.mocked(machine.openSession).mockResolvedValue(session)
+
+    const accepted = await core.removeSlot(machineId, 'dsh-0.2.2-43000000000')
+    await vi.waitFor(() => {
+      expect(tasks.since(accepted.taskId!).events.some(event => event.terminal === 'success')).toBe(true)
+    })
+    expect(scripts.at(-1)).toContain('SLOT="$ROOT/dependencies/dsh-0.2.2-43000000000"')
+    expect(scripts.at(-1)).toContain('rm -rf "$TMP/removed"')
+  })
+
+  it('refuses to remove the active slot and an escaping slot key', async () => {
+    await expect(core.removeSlot(machineId, 'dsh')).rejects.toThrow('REMOTE_CORE_ACTIVE_SLOT_UNREMOVABLE')
+    await expect(core.removeSlot(machineId, '../escape')).rejects.toThrow('REMOTE_CORE_SLOT_INVALID')
+  })
+
+  it('refuses to remove a slot whose active symlink still points at it', async () => {
+    const session = sessionWithRemote([], { code: 0, stdout: '', stderr: '' }, (command) => {
+      if (command.includes('BOOTSTRAP_LOG_PREFIX'))
+        return { code: 0, stdout: '', stderr: '' }
+      if (command.includes('readlink "$ACTIVE"'))
+        return { code: 15, stdout: '::dsh failed REMOTE_CORE_ACTIVE_SLOT_UNREMOVABLE: guard\n', stderr: '' }
+      return { code: 15, stdout: '', stderr: '' }
+    })
+    vi.mocked(machine.openSession).mockResolvedValue(session)
+    const accepted = await core.removeSlot(machineId, 'dsh-0.2.2-43000000000')
+    await vi.waitFor(() => {
+      expect(tasks.since(accepted.taskId!).events.some(event => event.terminal === 'failed')).toBe(true)
+    }, { timeout: 5000 })
+    const failed = tasks.since(accepted.taskId!).events.find(event => event.terminal === 'failed')
+    expect(failed?.reason).toContain('REMOTE_CORE_ACTIVE_SLOT_UNREMOVABLE')
+  })
+
   it('refuses a version directory name that could escape the dependencies root', async () => {
     await expect(core.installVersion(machineId, '../escape')).rejects.toThrow('REMOTE_CORE_SLOT_INVALID')
   })

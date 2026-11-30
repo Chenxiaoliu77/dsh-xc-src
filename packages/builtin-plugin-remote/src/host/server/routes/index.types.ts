@@ -217,6 +217,11 @@ export interface RemoteCoreActivateBody {
   slotKey?: string
 }
 
+export interface RemoteCoreRemoveBody {
+  machineId?: string
+  slotKey?: string
+}
+
 export interface RemoteCoreTaskAcceptedResponse {
   taskId?: string
   error?: string

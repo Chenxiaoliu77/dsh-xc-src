@@ -22,7 +22,7 @@
 | #1564 | P1 远端 Profile 只读查看 | #1563 | MERGED（`7f77ec3`，2026-11-18） |
 | #1565 | P2-1 远端核心清单与按版本下载 | #1563 | MERGED |
 | P2-2 | 远端核心切换与回滚 | P2-1 | IMPLEMENTED（本仓自有化） |
-| P2-3 | 远端核心卸载 | P2-2 | NOT STARTED |
+| P2-3 | 远端核心卸载 | P2-2 | IMPLEMENTED（本仓自有化） |
 | #1578 | 远端实例身份（启动令牌、实例日志、pidfile、档案核对）与捆绑插件同步的占用约束 | 无 | OPEN（#1572、#1573、#1574） |
 | P3 | 远端插件与档案反向管理 | P2 | NOT STARTED |
 
@@ -226,7 +226,7 @@ CoreRowRef {
 | `listVersions` | ✅ | 待补 |
 | `installVersion` | ✅ | 待补（需指定版本） |
 | `activate`（切换版本） | ✅ | ✅（原子换树 + 远端实例重连） |
-| `removeSlot` / 回滚 | ✅ | 待补 |
+| `removeSlot` / 回滚 | ✅ | ✅（P2-3 已落地） |
 | `asar` 形态 | ✅ | ❌ 永不 |
 | `bundledCore`（随包内核） | ✅ | ❌ 永不 |
 | `platforms` | 全平台 | linux-x64/arm64、macos-x64 |
@@ -321,7 +321,7 @@ UI 侧必须按 `host/service/session.ts` 的 `role.remote`（`DSH_REMOTE_SESSIO
 | P1 | 全部远端机器、版本目录、当前槽位、远端档案及只读 UI；Core 与 Profile 页面复用同一机器选择交互 | 少量 | MERGED（#1563、#1564） |
 | P2-1 | 核心面板按目标管理本机或某台远端机器；远端清单与本机同构展示，并可按版本下载（长任务 + 事件流） | 少量 | MERGED（#1565） |
 | P2-2 | 切换远端机器当前使用的版本（目录互换 + 重启实例 + 重建连接），回滚即切回 | 是 | IMPLEMENTED |
-| P2-3 | 卸载远端机器上不再需要的版本副本 | 少量 | NOT STARTED |
+| P2-3 | 卸载远端机器上不再需要的版本副本 | 少量 | IMPLEMENTED |
 | P3 | 远端插件与档案的反向管理（同步面板由单向变双向） | 是（最大） | NOT STARTED |
 
 严格按 PR 依赖表推进；P3 视 P2 的稳定性再决定。
@@ -371,7 +371,7 @@ P2-2 已在当前自有化仓实施，不依赖上游 PR。改动文件：
 
 | 文件 | 改动 |
 | --- | --- |
-| `shared/core.ts` | `REMOTE_CORE_CAPABILITIES` 增 `activate`（`removeSlot` 留给 P2-3） |
+| `shared/core.ts` | `REMOTE_CORE_CAPABILITIES` 增 `activate`（P2-2）与 `removeSlot`（P2-3） |
 | `shared/remote-endpoints.json` | 增 `POST /api/tauri/remote/core/activate` |
 | `bridge/remote.rs` | `REMOTE_ENDPOINTS` 与 `remote_timeout()` 同步 activate 端点 |
 | `host/service/core.utils.ts` | 新增 `buildCoreActivateScript(slot)`：占用声明 + 槽位存在性检查 + 原子换树 |
@@ -381,7 +381,7 @@ P2-2 已在当前自有化仓实施，不依赖上游 PR。改动文件：
 
 **对 §6.3 结论的有意偏离（evidence ledger）**：
 - 未实现 `state.ts` / `config/runtime.ts` 的 `activeSlot` / `slot→tag,digest` 持久化。当前槽位已由远端 `dependencies/dsh` 目录唯一确定（`core.resolve()` 读 `name==='dsh'`），复制一份到 `machines.json` 会产生第二真值源，违反 SSOT；回滚即再调用一次 `activate(targetId, prevSlot)`，不需要本地状态副本。
-- `removeSlot` 属 P2-3（依赖本 PR），本 PR 不声明该能力，避免「声明可用但未实现」。
+- `removeSlot` 已在 P2-3 单独提交中声明并实现，见 §6.5。
 - 激活日志 stage 用 `install`，符合 `RemoteMachineStage` 白名单。
 
 验证：`core.test.ts` 21 passed / 3 skipped；全量 eslint / tsc / vitest 与 Rust 白名单守卫见交付报告。
@@ -430,3 +430,21 @@ P2-2 已在当前自有化仓实施，不依赖上游 PR。改动文件：
 3. 长任务事件流是否复用 `machines/events` 的 `::dsh` 行格式，还是要独立的 task 端点？
 4. `installRef` 下沉为 per-machine 后，插件级默认值是否保留（保留则语义是「默认 + 每机覆盖」）。
 5. 远端插件反向管理（P3）是否需要「远端插件列表」接口先于 P2 落地，取决于用户是否真的需要。
+
+### 6.5 P2-3「远端核心卸载」落地记录（2026-11-30，本仓自有化）
+
+P2-3 在当前自有化仓实施，前置 P2-2 已 IMPLEMENTED。改动文件：
+
+| 文件 | 变更 |
+| --- | --- |
+| `shared/core.ts` | `REMOTE_CORE_CAPABILITIES` 增 `removeSlot` |
+| `host/service/core.utils.ts` | 新增 `buildCoreRemoveSlotScript(slot)`：活动槽位 `dsh` 不可删守卫 + 占用声明锁 + 原子移走删除 |
+| `host/service/core.ts` | 服务方法 `removeSlot(machineId, slotKey)` 与私有任务 `removeSlotTask`；复用 `::dsh` 事件流、generation 校验、去重注册 |
+| `host/server/routes/core.remove.post.ts` | 新增 `POST /api/tauri/remote/core/remove` 路由 |
+| `host/server/routes/index.types.ts` | 新增 `RemoteCoreRemoveBody` |
+| `host/server/index.ts` | 注册新路由 |
+| `apps/desktop/src-tauri/src/bridge/remote.rs` | Rust 白名单与 30s 超时分支加 remove 端点 |
+| `shared/remote-endpoints.json` | 生成端点清单同步（白名单守卫依赖） |
+| `host/service/core.test.ts` | capabilities 断言同步 + 3 项卸载测试 |
+
+裁决：卸载不接 `force` 参数——活动槽位守卫是硬底线，不应被任何调用方绕过；写权限集中在 `buildCoreRemoveSlotScript` 一处（SSOT）。

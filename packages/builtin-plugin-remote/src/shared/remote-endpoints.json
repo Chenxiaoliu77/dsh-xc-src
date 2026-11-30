@@ -15,6 +15,7 @@
   "POST /api/tauri/remote/access/tunnel",
   "POST /api/tauri/remote/core/activate",
   "POST /api/tauri/remote/core/install",
+  "POST /api/tauri/remote/core/remove",
   "POST /api/tauri/remote/machines",
   "POST /api/tauri/remote/machines/connect",
   "POST /api/tauri/remote/machines/disconnect",

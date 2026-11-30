@@ -150,3 +150,33 @@ export function buildCoreActivateScript(slot: string): string {
     `log install "已切换到版本槽位 ${slot}"`,
   ].join('\n')
 }
+
+export function buildCoreRemoveSlotScript(slot: string): string {
+  if (!/^[\w.-]+$/u.test(slot))
+    throw new Error(`REMOTE_CORE_SLOT_INVALID: 非法版本目录名 ${slot}`)
+  if (slot === 'dsh')
+    throw new Error('REMOTE_CORE_ACTIVE_SLOT_UNREMOVABLE: 当前活动槽位 dsh 不可卸载')
+  return [
+    'set -eu',
+    `ROOT="$HOME/${REMOTE_ROOT}"`,
+    'TMP="$ROOT/tmp/remove.$$"',
+    `SLOT="$ROOT/dependencies/${slot}"`,
+    'ACTIVE="$ROOT/dependencies/dsh"',
+    'mkdir -p "$ROOT/dependencies" "$TMP"',
+    `log() { printf '${BOOTSTRAP_LOG_PREFIX}%s %s\\n' "$1" "$2"; }`,
+    ...remoteSlotClaimShell(slot, { busyText: '该版本槽位已有卸载正在进行', busyCode: 'REMOVE' }),
+    'cleanup() { rm -rf "$TMP"; rm -f "$CLAIM"; }',
+    'trap cleanup EXIT',
+    'if [ ! -e "$SLOT" ] && [ ! -L "$SLOT" ]; then',
+    `  log install "版本槽位 ${slot} 不存在，无需卸载"`,
+    '  exit 0',
+    'fi',
+    'if [ -L "$ACTIVE" ] && [ "$(readlink "$ACTIVE")" = "$SLOT" ]; then',
+    `  log failed "REMOTE_CORE_ACTIVE_SLOT_UNREMOVABLE: 版本槽位 ${slot} 是当前活动版本，不能卸载"`,
+    '  exit 15',
+    'fi',
+    'mv "$SLOT" "$TMP/removed"',
+    'rm -rf "$TMP/removed"',
+    `log install "已卸载版本槽位 ${slot}"`,
+  ].join('\n')
+}
