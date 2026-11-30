@@ -1533,7 +1533,7 @@ mod tests {
             let profile = format!("supervisor-{}", path.file_name().unwrap().to_string_lossy());
             let instance = super::super::instances::instance_of(&profile);
             instance.launching.store(true, Ordering::SeqCst);
-            *instance.status.lock().unwrap() = status::Status::Starting;
+            *instance.status.lock().unwrap_or_else(|error| error.into_inner()) = status::Status::Starting;
             let attempts = Arc::new(AtomicUsize::new(0));
             let resets = Arc::new(AtomicUsize::new(0));
             let transition = Arc::new(tokio::sync::Mutex::new(()));
@@ -1606,7 +1606,7 @@ mod tests {
                                         pid,
                                         handle: handle.clone(),
                                     };
-                                    *spawned_process.lock().unwrap() = Some(owned.clone());
+                                    *spawned_process.lock().unwrap_or_else(|error| error.into_inner()) = Some(owned.clone());
                                     let signature = spawn_output_readers(
                                         Some(stdout),
                                         Some(stderr),
@@ -1630,7 +1630,7 @@ mod tests {
                                             format!("PROCESS_START_FAILED: {error}")
                                         })?;
                                     let pid = child.id();
-                                    *spawned_process.lock().unwrap() = Some(OwnedProcess { pid });
+                                    *spawned_process.lock().unwrap_or_else(|error| error.into_inner()) = Some(OwnedProcess { pid });
                                     let signature = spawn_output_readers(
                                         child.stdout.take(),
                                         child.stderr.take(),
@@ -1807,11 +1807,11 @@ mod tests {
             Err(error)
         );
         assert_eq!(fixture.attempts.load(Ordering::SeqCst), 1);
-        assert!(fixture.instance.process.lock().unwrap().is_none());
+        assert!(fixture.instance.process.lock().unwrap_or_else(|error| error.into_inner()).is_none());
         assert!(!fixture.root.path().join("harness.pid").exists());
         assert!(!fixture.instance.launching.load(Ordering::SeqCst));
         assert!(fixture.transition.try_lock().is_ok());
-        let spawned = fixture.spawned.lock().unwrap();
+        let spawned = fixture.spawned.lock().unwrap_or_else(|error| error.into_inner());
         let owned = spawned.as_ref().expect("fixture must create a real child");
         #[cfg(windows)]
         {
@@ -1866,7 +1866,7 @@ mod tests {
         );
         fixture.release_probe();
         fixture.finish().unwrap();
-        assert!(fixture.instance.process.lock().unwrap().is_none());
+        assert!(fixture.instance.process.lock().unwrap_or_else(|error| error.into_inner()).is_none());
     }
 
     #[test]
@@ -1896,10 +1896,10 @@ mod tests {
         fixture.release_probe();
         fixture.wait_transition_released();
         assert!(!fixture.instance.launching.load(Ordering::SeqCst));
-        assert!(fixture.instance.process.lock().unwrap().is_some());
+        assert!(fixture.instance.process.lock().unwrap_or_else(|error| error.into_inner()).is_some());
         fixture.cancel().unwrap();
         fixture.finish().unwrap();
-        assert!(fixture.instance.process.lock().unwrap().is_none());
+        assert!(fixture.instance.process.lock().unwrap_or_else(|error| error.into_inner()).is_none());
     }
 
     #[test]
@@ -1930,10 +1930,10 @@ mod tests {
                 "{script}"
             );
             assert_eq!(fixture.resets.load(Ordering::SeqCst), resets, "{script}");
-            assert!(fixture.instance.process.lock().unwrap().is_none());
+            assert!(fixture.instance.process.lock().unwrap_or_else(|error| error.into_inner()).is_none());
             assert!(!fixture.instance.launching.load(Ordering::SeqCst));
             assert_eq!(
-                *fixture.instance.status.lock().unwrap(),
+                *fixture.instance.status.lock().unwrap_or_else(|error| error.into_inner()),
                 status::Status::Stopped
             );
             assert!(fixture.transition.try_lock().is_ok());
@@ -1954,9 +1954,9 @@ mod tests {
         );
         assert_eq!(fixture.attempts.load(Ordering::SeqCst), 2);
         assert_eq!(fixture.resets.load(Ordering::SeqCst), 1);
-        assert!(fixture.instance.process.lock().unwrap().is_none());
+        assert!(fixture.instance.process.lock().unwrap_or_else(|error| error.into_inner()).is_none());
         assert_eq!(
-            *fixture.instance.status.lock().unwrap(),
+            *fixture.instance.status.lock().unwrap_or_else(|error| error.into_inner()),
             status::Status::Stopped
         );
         fixture.wait_transition_released();
@@ -1977,7 +1977,7 @@ mod tests {
         }
         assert_eq!(fixture.attempts.load(Ordering::SeqCst), 1);
         assert_eq!(fixture.resets.load(Ordering::SeqCst), 0);
-        assert!(fixture.instance.process.lock().unwrap().is_none());
+        assert!(fixture.instance.process.lock().unwrap_or_else(|error| error.into_inner()).is_none());
         assert!(!fixture.instance.launching.load(Ordering::SeqCst));
         assert!(fixture.transition.try_lock().is_ok());
     }

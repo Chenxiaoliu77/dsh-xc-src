@@ -30,7 +30,12 @@ use super::{NODE_SHIM_SH_NAME, PNPM_SHIM_SH_NAME, SHIM_SH_NAME};
 
 /// 生成的 shim 自带的可识别标记（首行注释）。用于区分"本应用生成的 shim"
 /// 与"用户自行放置的同名文件"。读文件只读该标记行，避免误删用户自有文件。
-const GENERATED_MARKER: &str = "DeepSeek Harness Desktop - ";
+/// 同时识别历史品牌标记：升级前落盘的 shim 仍带旧标记，必须继续识别，
+/// 否则 remove_shims 无法清理旧 shim、本地 dsh 探测会把旧 shim 误判为用户文件。
+const GENERATED_MARKERS: &[&str] = &[
+    "DSH XC Desktop - ",
+    "DeepSeek Harness Desktop - ",
+];
 
 /// 目标路径已存在且不是本应用生成的 shim（即用户手动放置的 `dsh`/`pnpm`）。
 ///
@@ -59,14 +64,14 @@ fn is_dangling_symlink(path: &Path) -> bool {
 /// 前者应被排除（它转发到捆绑 dsh，不构成用户本地核心），后者应被识别。
 ///
 /// 标记只在前两行匹配：所有生成的 shim 都在头部第一行（cmd 是 @echo off
-/// 后的第二行）写 #/rem DeepSeek Harness Desktop - ...；用户文件即使正文
+/// 后的第二行）写 #/rem <品牌> - ...；用户文件即使正文
 /// 提到同样的短语（如 README 引用）也不应被误判为本应用 shim。
 pub fn is_generated_shim(path: &Path) -> bool {
     match std::fs::read(path) {
         Ok(bytes) => String::from_utf8_lossy(&bytes)
             .lines()
             .take(2)
-            .any(|line| line.contains(GENERATED_MARKER)),
+            .any(|line| GENERATED_MARKERS.iter().any(|marker| line.contains(marker))),
         Err(_) => false,
     }
 }

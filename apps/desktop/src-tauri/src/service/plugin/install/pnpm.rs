@@ -1256,7 +1256,7 @@ mod tests {
                 .spawn()
                 .unwrap(),
         ));
-        let pid = child.lock().unwrap().id();
+        let pid = child.lock().unwrap_or_else(|error| error.into_inner()).id();
         let owner = new_process_owner();
         let lock = Arc::new(tokio::sync::Mutex::new(()));
         let pending = ProbeCleanupPending {
@@ -1275,7 +1275,7 @@ mod tests {
             |_| false,
         );
         let exited = tokio::time::timeout(std::time::Duration::from_secs(2), async {
-            while child.lock().unwrap().try_wait().unwrap().is_none() {
+            while child.lock().unwrap_or_else(|error| error.into_inner()).try_wait().unwrap().is_none() {
                 tokio::time::sleep(PNPM_PROBE_REAP_RETRY_INTERVAL).await;
             }
         })
@@ -1302,7 +1302,7 @@ mod tests {
         }
         super::super::super::process::clear_process_cleanup_failed(owner);
         if exited.is_err() {
-            let mut child = child.lock().unwrap();
+            let mut child = child.lock().unwrap_or_else(|error| error.into_inner());
             let _ = child.kill();
             let _ = child.wait();
         }

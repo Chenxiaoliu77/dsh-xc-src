@@ -78,7 +78,7 @@ fn cache_key(
 /// （探测由 [`refresh`] 统一负责），仅采信当前代理下的结果。
 pub(crate) fn known_latest(app_handle: &AppHandle, id: &str) -> Option<String> {
     let proxy_url = crate::config::get_store_dat_setting(app_handle).proxy_url;
-    cached_latest(&cache().lock().unwrap(), id, &proxy_url)
+    cached_latest(&cache().lock().unwrap_or_else(|error| error.into_inner()), id, &proxy_url)
 }
 
 fn cached_latest(cache: &HashMap<String, CacheEntry>, id: &str, proxy_url: &str) -> Option<String> {
@@ -546,7 +546,7 @@ pub fn apply_cache(app_handle: &AppHandle, plugins: &mut [DshPlugin]) {
     let specs = read_specs(app_handle);
     let locked = read_locked_commits(&profile_dir(app_handle), &specs);
     let proxy_url = crate::config::get_store_dat_setting(app_handle).proxy_url;
-    let cache = cache().lock().unwrap();
+    let cache = cache().lock().unwrap_or_else(|error| error.into_inner());
     let now = Instant::now();
     for p in plugins.iter_mut() {
         let spec = specs.get(&p.id).cloned().unwrap_or_default();
@@ -586,7 +586,7 @@ pub async fn refresh(app_handle: &AppHandle) -> Result<Vec<DshPlugin>, String> {
     let now = Instant::now();
     let mut tasks: Vec<Task> = Vec::new();
     {
-        let cache = cache().lock().unwrap();
+        let cache = cache().lock().unwrap_or_else(|error| error.into_inner());
         for (idx, p) in plugins.iter_mut().enumerate() {
             let spec = specs.get(&p.id).cloned().unwrap_or_default();
             let key = cache_key(&p.id, &spec, &p.version, &locked, &proxy_url);
@@ -620,7 +620,7 @@ pub async fn refresh(app_handle: &AppHandle) -> Result<Vec<DshPlugin>, String> {
     }))
     .await;
 
-    let mut cache = cache().lock().unwrap();
+    let mut cache = cache().lock().unwrap_or_else(|error| error.into_inner());
     for (idx, key, info) in results {
         if let Some(p) = plugins.get_mut(idx) {
             p.update_available = info.update_available;

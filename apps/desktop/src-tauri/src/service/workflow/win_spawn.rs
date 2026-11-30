@@ -1189,7 +1189,7 @@ mod tests {
             0
         );
         assert_eq!(code, 23);
-        *gate.lock().unwrap() = true;
+        *gate.lock().unwrap_or_else(|error| error.into_inner()) = true;
         let error = probe_in_job(
             &node,
             &["-e".into(), "process.exit(0)".into()],

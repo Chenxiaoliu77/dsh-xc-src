@@ -1484,8 +1484,8 @@ mod tests {
             },
         };
         let marker_a = instances::scope_sync("profile-a".into(), || {
-            *instances::instance().process.lock().unwrap() = Some(owned);
-            *instances::instance().port.lock().unwrap() = Some(port);
+            *instances::instance().process.lock().unwrap_or_else(|error| error.into_inner()) = Some(owned);
+            *instances::instance().port.lock().unwrap_or_else(|error| error.into_inner()) = Some(port);
             launch_guard().store(true, Ordering::SeqCst);
             status::set_status(status::Status::Running);
             harness_pid_path(app)
@@ -1498,7 +1498,7 @@ mod tests {
             }
             let marker_b = instances::scope_sync("profile-b".into(), || {
                 assert!(!has_owned_process());
-                assert_eq!(*instances::instance().port.lock().unwrap(), None);
+                assert_eq!(*instances::instance().port.lock().unwrap_or_else(|error| error.into_inner()), None);
                 assert_eq!(instances::port(app), port);
                 launch_guard().store(true, Ordering::SeqCst);
                 status::set_status(status::Status::Starting);
@@ -1536,7 +1536,7 @@ mod tests {
             drop(connection);
         }
         instances::scope_sync("profile-a".into(), || {
-            instances::instance().process.lock().unwrap().take();
+            instances::instance().process.lock().unwrap_or_else(|error| error.into_inner()).take();
         });
     }
 
@@ -1764,7 +1764,7 @@ mod tests {
             })
             .unwrap()
             .unwrap();
-            let previous_generation = instance.launch_url.lock().unwrap().clone();
+            let previous_generation = instance.launch_url.lock().unwrap_or_else(|error| error.into_inner()).clone();
             register_owned_process(Some(41), || {
                 assert!(
                     instance
@@ -1784,11 +1784,11 @@ mod tests {
                 .unwrap();
             drop(output);
             let deadline = Instant::now() + Duration::from_secs(5);
-            while previous_generation.lock().unwrap().is_none() && Instant::now() < deadline {
+            while previous_generation.lock().unwrap_or_else(|error| error.into_inner()).is_none() && Instant::now() < deadline {
                 std::thread::yield_now();
             }
             assert_eq!(
-                previous_generation.lock().unwrap().as_ref().unwrap().1,
+                previous_generation.lock().unwrap_or_else(|error| error.into_inner()).as_ref().unwrap().1,
                 "http://127.0.0.1:41012/?token=stale"
             );
             assert!(
@@ -1857,7 +1857,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let marker = root.path().join("fatal-report.log");
         let instance = super::super::instances::instance_of(profile);
-        *instance.process.lock().unwrap() = Some(test_owned(42));
+        *instance.process.lock().unwrap_or_else(|error| error.into_inner()) = Some(test_owned(42));
         let (entered_tx, entered_rx) = mpsc::channel();
         let (resume_tx, resume_rx) = mpsc::channel();
         let timeout = Duration::from_secs(5);
@@ -1994,7 +1994,7 @@ mod tests {
                 .map(|owned| owned.pid),
             Some(41)
         );
-        assert!(second.process.lock().unwrap().is_none());
+        assert!(second.process.lock().unwrap_or_else(|error| error.into_inner()).is_none());
     }
 
     #[test]
@@ -2026,8 +2026,8 @@ mod tests {
         let profile = "exit-status-commit-test";
         let instance = super::super::instances::instance_of(profile);
         instance.launching.store(true, Ordering::SeqCst);
-        *instance.process.lock().unwrap() = Some(test_owned(41));
-        let mut status_guard = instance.status.lock().unwrap();
+        *instance.process.lock().unwrap_or_else(|error| error.into_inner()) = Some(test_owned(41));
+        let mut status_guard = instance.status.lock().unwrap_or_else(|error| error.into_inner());
         *status_guard = status::Status::Running;
         let (exiting_tx, exiting_rx) = mpsc::channel();
         let (observed_tx, observed_rx) = mpsc::channel();
@@ -2054,7 +2054,7 @@ mod tests {
             exiting_rx.recv_timeout(timeout).unwrap();
             let observer_instance = instance.clone();
             let observer = scope.spawn(move || {
-                let guard = observer_instance.process.lock().unwrap();
+                let guard = observer_instance.process.lock().unwrap_or_else(|error| error.into_inner());
                 observed_tx.send(guard.is_none()).unwrap();
             });
             let blocked_until_commit = observed_rx
@@ -2145,7 +2145,7 @@ mod tests {
         let profile = "signal-terminated-exit-test";
         let instance = super::super::instances::instance_of(profile);
         instance.launching.store(true, Ordering::SeqCst);
-        *instance.process.lock().unwrap() = Some(test_owned(52));
+        *instance.process.lock().unwrap_or_else(|error| error.into_inner()) = Some(test_owned(52));
         super::super::instances::scope_sync(profile.into(), || {
             let mut notified = None;
             let exited =

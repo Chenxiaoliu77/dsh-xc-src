@@ -219,7 +219,7 @@ mod tests {
             .find(|(active_owner, _)| *active_owner == owner)
             .unwrap()
             .1;
-        assert!(child.lock().unwrap().wait().unwrap().success());
+        assert!(child.lock().unwrap_or_else(|error| error.into_inner()).wait().unwrap().success());
         drop(guard);
         let mut killed = false;
         assert!(terminate_registered_process(owner, &snapshot, |_| {
@@ -262,7 +262,7 @@ mod tests {
         let process = super::super::process::active_plugin_process(owner).unwrap();
         let terminated = terminate_registered_process(owner, &process, |_| false);
         {
-            let mut child = child.lock().unwrap();
+            let mut child = child.lock().unwrap_or_else(|error| error.into_inner());
             let _ = child.kill();
             child.wait().unwrap();
         }

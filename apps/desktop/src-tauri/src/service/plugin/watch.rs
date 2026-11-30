@@ -254,7 +254,7 @@ pub fn list(app_handle: &AppHandle) -> Vec<DshPlugin> {
 pub fn force_emit(app_handle: &AppHandle) {
     let fp = fingerprint(app_handle);
     let profile = crate::service::profile::active_profile(app_handle);
-    let mut states = STATE.get_or_init(Mutex::default).lock().unwrap();
+    let mut states = STATE.get_or_init(Mutex::default).lock().unwrap_or_else(|error| error.into_inner());
     let state = states.entry(profile).or_default();
     state.pending_fp = None;
     state.last_fp = fp;
@@ -313,7 +313,7 @@ pub fn check_and_emit(app_handle: &AppHandle) {
     }
     let fp = fingerprint(app_handle);
     let profile = crate::service::profile::active_profile(app_handle);
-    let mut states = STATE.get_or_init(Mutex::default).lock().unwrap();
+    let mut states = STATE.get_or_init(Mutex::default).lock().unwrap_or_else(|error| error.into_inner());
     let state = states.entry(profile).or_default();
 
     if state.last_fp.as_deref() == fp.as_deref() {
@@ -403,7 +403,7 @@ mod tests {
     #[test]
     fn watch_state_default_starts_without_fingerprints_or_debounce() {
         let state = Mutex::<WatchState>::default();
-        let state = state.lock().unwrap();
+        let state = state.lock().unwrap_or_else(|error| error.into_inner());
         assert_eq!(state.last_fp, None);
         assert_eq!(state.last_emit, None);
         assert_eq!(state.pending_fp, None);

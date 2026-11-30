@@ -853,12 +853,12 @@ mod tests {
             drain_captured(captured.clone()),
             "stdout  \r\n\tstderr\0中文\npartial\r"
         );
-        assert_eq!(*captured.lock().unwrap(), "");
+        assert_eq!(*captured.lock().unwrap_or_else(|error| error.into_inner()), "");
         assert_eq!(drain_captured(captured.clone()), "");
 
-        captured.lock().unwrap().push_str("late stderr");
+        captured.lock().unwrap_or_else(|error| error.into_inner()).push_str("late stderr");
         assert_eq!(drain_captured(captured.clone()), "late stderr");
-        assert_eq!(*captured.lock().unwrap(), "");
+        assert_eq!(*captured.lock().unwrap_or_else(|error| error.into_inner()), "");
     }
 
     #[test]
@@ -866,7 +866,7 @@ mod tests {
         let captured = Arc::new(Mutex::new("retained output".to_string()));
         let writer = captured.clone();
         assert!(std::thread::spawn(move || {
-            let _guard = writer.lock().unwrap();
+            let _guard = writer.lock().unwrap_or_else(|error| error.into_inner());
             panic!("poison isolated capture buffer");
         })
         .join()

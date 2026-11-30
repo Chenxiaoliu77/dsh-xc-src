@@ -588,7 +588,7 @@ mod tests {
         .send(target.hwnd as _)
         .unwrap();
         assert_eq!(
-            target.inbox.lock().unwrap().pending,
+            target.inbox.lock().unwrap_or_else(|error| error.into_inner()).pending,
             vec![Request {
                 cwd: "C:\\独立测试".into(),
                 args: vec!["app.exe".into(), "dsh://open".into()],

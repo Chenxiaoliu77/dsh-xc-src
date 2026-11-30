@@ -266,18 +266,18 @@ mod tests {
     async fn profile_instances_reuse_and_isolate_runtime_state() {
         scope("instance-test-a".into(), async {
             set_port(41001);
-            *instance().status.lock().unwrap() = Status::Running;
+            *instance().status.lock().unwrap_or_else(|error| error.into_inner()) = Status::Running;
             let first = instance();
             assert!(Arc::ptr_eq(&first, &instance()));
             scope("instance-test-b".into(), async {
                 assert!(!Arc::ptr_eq(&first, &instance()));
-                assert_eq!(*instance().port.lock().unwrap(), None);
-                assert_eq!(*instance().status.lock().unwrap(), Status::Initial);
+                assert_eq!(*instance().port.lock().unwrap_or_else(|error| error.into_inner()), None);
+                assert_eq!(*instance().status.lock().unwrap_or_else(|error| error.into_inner()), Status::Initial);
                 set_port(41002);
             })
             .await;
-            assert_eq!(*instance().port.lock().unwrap(), Some(41001));
-            assert_eq!(*instance().status.lock().unwrap(), Status::Running);
+            assert_eq!(*instance().port.lock().unwrap_or_else(|error| error.into_inner()), Some(41001));
+            assert_eq!(*instance().status.lock().unwrap_or_else(|error| error.into_inner()), Status::Running);
         })
         .await;
         assert_eq!(current_profile(), None);
