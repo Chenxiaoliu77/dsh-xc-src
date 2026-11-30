@@ -132,7 +132,10 @@ fn build_tray<R: Runtime>(app: &crate::AppHandle<R>) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     let icon = tauri::image::Image::from_bytes(include_bytes!("../../icons/macos-tray.png"))?;
     #[cfg(not(target_os = "macos"))]
-    let icon = app.default_window_icon().unwrap().clone();
+    let icon = match app.default_window_icon() {
+        Some(icon) => icon.clone(),
+        None => tauri::image::Image::from_bytes(include_bytes!("../../icons/32x32.png"))?,
+    };
 
     let open_label = crate::config::i18n::t("menu.open_panel");
     let quit_label = crate::config::i18n::t("menu.quit");
@@ -820,7 +823,10 @@ fn with_shell_chrome<'a>(
     };
 
     #[cfg(windows)]
-    let builder = builder.icon(app.default_window_icon().unwrap().clone())?;
+    let builder = match app.default_window_icon() {
+        Some(icon) => builder.icon(icon.clone())?,
+        None => builder,
+    };
 
     #[cfg(target_os = "linux")]
     let builder = match app.default_window_icon() {

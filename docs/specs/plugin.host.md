@@ -29,7 +29,7 @@ $$\text{apply.ts (装配)} \longrightarrow \begin{bmatrix} \text{server/routes/}
 | **`apply.ts`** | 装配入口 | 仅做声明式组装（工具/事件/提示词/路由），控制在 30~50 行以内，不含业务逻辑。 |
 | **`config/`** | 配置与运行状态 | `runtime.ts`: 仅保存业务内存状态及 reset/dispose，不保存宿主 Context；没有业务状态时删除该文件。<br>
 
-<br>`constants.ts`: 静态常量与配置，严禁硬编码 Magic Number/String；只登记**两个及以上模块**消费的常量（单一消费方的常量归属见 [plugin.baisc.md](./plugin.baisc.md) 的《通用协议：常量归属》），`config/` 下不允许出现 `*.types.ts`。 |
+<br>`constants.ts`: 静态常量与配置，严禁硬编码 Magic Number/String；只登记**两个及以上模块**消费的常量（单一消费方的常量归属见 [plugin.basic.md](./plugin.basic.md) 的《通用协议：常量归属》），`config/` 下不允许出现 `*.types.ts`。 |
 | **`types/`** | 类型定义 | 导出领域模型、DTO、输入输出接口（纯类型定义）。单一模块专属的类型与所属模块**同目录同名**，命名为 `<module>.types.ts`（如 `service/worktree.types.ts`）；此目录仅保留被多个模块共享的类型（如 `index.ts`）——跨模块共享的**宿主面类型**（`SessionHost` / `PanelExtensionHost` 等）统一放 `types/index.ts`。 |
 | **`storage/`** | 持久化实例 | `index.ts` 纯粹导出持久化驱动实例，不包含任何业务读写逻辑。 |
 | **`server/`** | HTTP 服务层 *(可选)* | `index.ts` 使用 `dsh-h3` 的 `defineWebServer` 声明服务，`routes/` 保存 H3 handler。handler 文件按 URL 层级与方法落位（如 `server/routes/session/open/path/post.ts`），不根据文件名自动注册路由；URL 与方法以 `server/index.ts` 的显式注册为唯一依据，仅做协议解析、DTO 校验与 Service 调用。入口以 `app.post('/api/tauri/<插件短名>/session/open/path', handler)` 等直接注册完整字面量，禁止路径常量、拼接与自造路由宏。 |
