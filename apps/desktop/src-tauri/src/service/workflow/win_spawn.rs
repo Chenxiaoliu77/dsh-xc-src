@@ -754,7 +754,7 @@ mod tests {
         // node 作为“dsh 代理”：用 child_process 派生一个 powershell 孙进程，
         // 旧实现（node 无控制台）下孙进程会新建可见控制台窗口。
         let node_js = format!(
-            "const{{spawnSync}}=require('child_process');const r=spawnSync('C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',['-NoProfile','-NonInteractive','-File','{}'],{{encoding:'utf8'}});process.stdout.write((r.stdout??'')+(r.stderr??''));",
+            "const{{spawnSync}}=require('child_process');const r=spawnSync('C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','{}'],{{encoding:'utf8'}});process.stdout.write((r.stdout??'')+(r.stderr??''));",
             ps1.to_string_lossy().replace('\\', "/")
         );
 
