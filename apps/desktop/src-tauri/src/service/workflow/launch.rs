@@ -506,7 +506,7 @@ fn supervise_harness(
         let code = match wait(Some(std::time::Duration::from_millis(2500)))? {
             Some(code) => code,
             None => {
-                let (launch, transition) = guards.take().unwrap();
+                let (launch, transition) = guards.take().unwrap_or_else(|| unreachable!("guards taken only inside first timeout branch"));
                 drop(launch);
                 drop(transition);
                 let code = wait(None)?.flatten();

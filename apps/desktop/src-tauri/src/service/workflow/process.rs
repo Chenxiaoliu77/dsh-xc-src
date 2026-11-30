@@ -1309,7 +1309,8 @@ pub async fn stop<R: tauri::Runtime>(app_handle: crate::AppHandle<R>) -> Result<
         let port = super::instances::port(&app_handle);
         #[cfg(windows)]
         let entry = crate::service::core::active_dsh_binary(&app_handle);
-        let profile = super::instances::current_profile().unwrap();
+        let profile = super::instances::current_profile()
+            .unwrap_or_else(|| crate::service::profile::active_profile(&app_handle));
         tauri::async_runtime::spawn_blocking(move || {
             super::instances::scope_sync(profile, || -> Result<(), String> {
                 if terminated && wait_for_port_release(port, PORT_RELEASE_WAIT) {

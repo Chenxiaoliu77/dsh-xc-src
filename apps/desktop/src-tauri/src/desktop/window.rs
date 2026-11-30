@@ -670,7 +670,7 @@ pub async fn update_harness_webview(
         documents
             .0
             .lock()
-            .unwrap()
+            .unwrap_or_else(|error| error.into_inner())
             .get(&label)
             .map(|document| document.lock().unwrap_or_else(|error| error.into_inner()).clone())
     });

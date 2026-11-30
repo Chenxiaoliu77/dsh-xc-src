@@ -22,7 +22,7 @@ pub fn get_base_dir<R: Runtime>(app_handle: &AppHandle<R>) -> PathBuf {
         app_handle
             .path()
             .app_data_dir()
-            .expect("Failed to resolve app data directory")
+            .unwrap_or_else(|_| std::env::current_dir().unwrap_or_default())
     })
 }
 

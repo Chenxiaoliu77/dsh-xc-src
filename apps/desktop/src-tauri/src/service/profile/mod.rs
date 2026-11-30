@@ -200,8 +200,9 @@ fn normalize_release_age_excludes(sequence: &[Value]) -> Vec<Value> {
             result.push(Value::String(format!("{name}@")));
             result.len() - 1
         });
-        let value = result[index].as_str().unwrap();
-        let mut merged: Vec<&str> = value[name.len() + 1..]
+        let value = result[index].as_str().unwrap_or_default();
+        let tail = value.get(name.len() + 1..).unwrap_or_default();
+        let mut merged: Vec<&str> = tail
             .split("||")
             .map(str::trim)
             .filter(|part| !part.is_empty())

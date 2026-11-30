@@ -321,9 +321,9 @@ pub(crate) fn setting_from_value(value: Option<&serde_json::Value>) -> Setting {
 }
 
 pub(crate) fn read_store_dat_setting<R: Runtime>(app_handle: &AppHandle<R>) -> Setting {
-    let store = app_handle
-        .store(store_dat_file_name())
-        .expect("Failed to load store");
+    let Ok(store) = app_handle.store(store_dat_file_name()) else {
+        return Setting::default();
+    };
     let raw = store.get(STORE_SETTING_KEY);
     setting_from_value(raw.as_ref())
 }
@@ -346,9 +346,9 @@ fn write_store_dat_setting<R: Runtime>(
 }
 
 fn emit_setting<R: Runtime>(app_handle: &AppHandle<R>, value: &serde_json::Value) {
-    app_handle
-        .emit("setting_updated", value)
-        .expect("Failed to emit event");
+    if let Err(error) = app_handle.emit("setting_updated", value) {
+        log::warn!("Failed to emit setting_updated: {error}");
+    }
 }
 
 fn preserve_persisted_fields(mut replacement: Setting, current: &Setting) -> Setting {

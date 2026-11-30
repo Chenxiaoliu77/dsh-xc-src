@@ -135,7 +135,7 @@ export function maskSource(text) {
 
 export function testRanges(masked) {
   const ranges = []
-  const re = /#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]/g
+  const re = /#[ \t]*\[[ \t]*(?:cfg[ \t]*\([ \t]*(?:test\b|all\([^)]*\btest\b[^)]*\))[^)]*\)|(?:tokio::)?test(?:[ \t]*\([^\]]*\))?)[ \t]*\]/g
   let m = re.exec(masked)
   while (m) {
     let p = re.lastIndex
@@ -237,6 +237,8 @@ function selfTest() {
     ['test fn', '#[cfg(test)] fn t() { let _ = x.expect("}"); } fn g(){ let _ = y.unwrap(); }', 2, 1],
     ['nested comments', '/* } { */ #[cfg(test)] mod tests { fn t(){ x.unwrap(); } }', 1, 0],
     ['raw string', 'fn f(){ let s = r#"}"#; let _ = x.unwrap(); }', 1, 1],
+    ['cfg(test,other) is test-gated', '#[cfg(test, unix)] fn t(){ x.unwrap(); } fn p(){ y.unwrap(); }', 2, 1],
+    ['tokio::test fn', '#[tokio::test] async fn t(){ x.unwrap(); } fn p(){ y.unwrap(); }', 2, 1],
     ['mixed', '#[cfg(test)] mod tests { fn t(){ x.unwrap(); } } fn p(){ y.unwrap(); z.expect("e"); }', 3, 2],
   ]
   let bad = 0

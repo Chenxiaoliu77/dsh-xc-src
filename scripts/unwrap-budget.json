@@ -1,6 +1,6 @@
 {
   "total": 3214,
-  "production": 45,
+  "production": 25,
   "perFile": {
     "apps/desktop/src-tauri/src/bridge/backup.rs": 30,
     "apps/desktop/src-tauri/src/bridge/plugin.rs": 10,
@@ -115,7 +115,7 @@
     "apps/desktop/src-tauri/src/config/theme.rs": 1,
     "apps/desktop/src-tauri/src/config/utils.rs": 0,
     "apps/desktop/src-tauri/src/desktop/autostart.rs": 0,
-    "apps/desktop/src-tauri/src/desktop/builder.rs": 3,
+    "apps/desktop/src-tauri/src/desktop/builder.rs": 2,
     "apps/desktop/src-tauri/src/desktop/mod.rs": 0,
     "apps/desktop/src-tauri/src/desktop/shell.rs": 0,
     "apps/desktop/src-tauri/src/desktop/single_instance.rs": 0,
@@ -131,7 +131,7 @@
     "apps/desktop/src-tauri/src/service/cli/path/rc.rs": 0,
     "apps/desktop/src-tauri/src/service/cli/shim/build.rs": 0,
     "apps/desktop/src-tauri/src/service/cli/shim/mod.rs": 0,
-    "apps/desktop/src-tauri/src/service/cli/shim/templates.rs": 19,
+    "apps/desktop/src-tauri/src/service/cli/shim/templates.rs": 0,
     "apps/desktop/src-tauri/src/service/cli/shim/write.rs": 0,
     "apps/desktop/src-tauri/src/service/core/legacy.rs": 0,
     "apps/desktop/src-tauri/src/service/core/local.rs": 0,

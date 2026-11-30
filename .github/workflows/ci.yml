@@ -46,7 +46,9 @@ jobs:
           persist-credentials: false
 
       - name: Verify unwrap/expect count has not regressed
-        run: node scripts/check-unwrap-budget.mjs check
+        run: |
+          set -o pipefail
+          node scripts/check-unwrap-budget.mjs check | tee -a "$GITHUB_STEP_SUMMARY"
 
   version-consistency:
     name: Release version consistency
