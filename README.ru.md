@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/dsh-tauri/deepseek-harness-desktop">
+  <a href="https://github.com/Chenxiaoliu77/dsh-xc-src">
     <img src="public/logo.svg" width="96" alt="DSH XC Desktop" />
   </a>
 </p>
@@ -18,16 +18,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsh-tauri/deepseek-harness-desktop/releases">
-    <img src="https://img.shields.io/github/v/release/dsh-tauri/deepseek-harness-desktop?&label=Release&color=4D6BFE" alt="Релиз" />
+  <a href="https://github.com/Chenxiaoliu77/dsh-xc-release/releases">
+    <img src="https://img.shields.io/github/v/release/Chenxiaoliu77/dsh-xc-release?&label=Release&color=4D6BFE" alt="Релиз" />
   </a>
   <img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-4d6bfe" alt="Рекомендуемый DSH 0.2.2-rc.5" />
-  <img src="https://img.shields.io/github/license/dsh-tauri/deepseek-harness-desktop" alt="Лицензия MIT" />
+  <img src="https://img.shields.io/github/license/Chenxiaoliu77/dsh-xc-src" alt="Лицензия MIT" />
   <br>
-  <img src="https://img.shields.io/github/downloads/dsh-tauri/deepseek-harness-desktop/total?&label=downloads&color=4D6BFE" alt="Загрузки" />
-  <img src="https://img.shields.io/github/stars/dsh-tauri/deepseek-harness-desktop?&label=stars&color=4D6BFE" alt="Звёзды" />
-  <img src="https://img.shields.io/github/contributors/dsh-tauri/deepseek-harness-desktop?&label=contributors&color=4D6BFE" alt="Участники" />
-  <img src="https://img.shields.io/github/commit-activity/m/dsh-tauri/deepseek-harness-desktop?&label=commits&color=4D6BFE" alt="Активность коммитов" />
+  <img src="https://img.shields.io/github/downloads/Chenxiaoliu77/dsh-xc-release/total?&label=downloads&color=4D6BFE" alt="Загрузки" />
+  <img src="https://img.shields.io/github/stars/Chenxiaoliu77/dsh-xc-src?&label=stars&color=4D6BFE" alt="Звёзды" />
+  <img src="https://img.shields.io/github/contributors/Chenxiaoliu77/dsh-xc-src?&label=contributors&color=4D6BFE" alt="Участники" />
+  <img src="https://img.shields.io/github/commit-activity/m/Chenxiaoliu77/dsh-xc-src?&label=commits&color=4D6BFE" alt="Активность коммитов" />
 </p>
 
 <p align="center">
@@ -81,11 +81,11 @@
 - [DSH OPS](https://github.com/T-Auto/dsh-ops) — инструменты низкоуровневых операций для сокращения расхода токенов и времени выполнения задач
 - [Billion Context](https://github.com/ranxianglei/billion-context) — сжатие контекста и восстановление истории
 
-Запросите новые или обновлённые пресеты через [Issues](https://github.com/dsh-tauri/deepseek-harness-desktop/issues). Доступные версии подчиняются правилам совместимости с ядром из манифеста.
+Запросите новые или обновлённые пресеты через [Issues](https://github.com/Chenxiaoliu77/dsh-xc-src/issues). Доступные версии подчиняются правилам совместимости с ядром из манифеста.
 
 ## Быстрый старт
 
-Скачайте установщик для вашей платформы и архитектуры на странице [Releases](https://github.com/dsh-tauri/deepseek-harness-desktop/releases):
+Скачайте установщик для вашей платформы и архитектуры на странице [Releases](https://github.com/Chenxiaoliu77/dsh-xc-release/releases):
 
 | Платформа | Требования | Установщик |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ brew install dsh-tauri/desktop/deepseek-harness
 
 **DSH Mobile** обращается к Harness на вашем компьютере через LAN или публичный туннель; ядро на телефоне не работает.
 
-- **Android**: скачайте APK на [Releases](https://github.com/dsh-tauri/deepseek-harness-desktop/releases).
+- **Android**: скачайте APK на [Releases](https://github.com/Chenxiaoliu77/dsh-xc-release/releases).
 - **iOS**: установите бета-версию по [приглашению TestFlight](https://testflight.apple.com/join/kYXkpnp1), в зависимости от одобрения и свободных мест. Неподписанные IPA в Releases требуют вашей собственной подписи.
 
 Включите шаринг в **Share** на верхней панели десктопа, затем отсканируйте QR-код для сопряжения. Держите компьютер, Harness и любой туннель в сети. Доступ не является доступом только для чтения; не разглашайте QR-код и коды доступа. См. [руководство по мобильному удалённому доступу](https://dshtauri.mintlify.site/en/guides/mobile-remote-access).
@@ -179,7 +179,7 @@ brew install dsh-tauri/desktop/deepseek-harness
 
 ## Вкладчики
 
-![Участники](https://contrib.rocks/image?repo=dsh-tauri/deepseek-harness-desktop)
+![Участники](https://contrib.rocks/image?repo=Chenxiaoliu77/dsh-xc-src)
 
 ## Лицензия
 

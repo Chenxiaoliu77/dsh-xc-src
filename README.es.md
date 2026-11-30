@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/dsh-tauri/deepseek-harness-desktop">
+  <a href="https://github.com/Chenxiaoliu77/dsh-xc-src">
     <img src="public/logo.svg" width="96" alt="DSH XC Desktop" />
   </a>
 </p>
@@ -18,16 +18,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsh-tauri/deepseek-harness-desktop/releases">
-    <img src="https://img.shields.io/github/v/release/dsh-tauri/deepseek-harness-desktop?&label=Release&color=4D6BFE" alt="Release" />
+  <a href="https://github.com/Chenxiaoliu77/dsh-xc-release/releases">
+    <img src="https://img.shields.io/github/v/release/Chenxiaoliu77/dsh-xc-release?&label=Release&color=4D6BFE" alt="Release" />
   </a>
   <img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-4d6bfe" alt="DSH recomendado 0.2.2-rc.5" />
-  <img src="https://img.shields.io/github/license/dsh-tauri/deepseek-harness-desktop" alt="MIT License" />
+  <img src="https://img.shields.io/github/license/Chenxiaoliu77/dsh-xc-src" alt="MIT License" />
   <br>
-  <img src="https://img.shields.io/github/downloads/dsh-tauri/deepseek-harness-desktop/total?&label=downloads&color=4D6BFE" alt="Downloads" />
-  <img src="https://img.shields.io/github/stars/dsh-tauri/deepseek-harness-desktop?&label=stars&color=4D6BFE" alt="Stars" />
-  <img src="https://img.shields.io/github/contributors/dsh-tauri/deepseek-harness-desktop?&label=contributors&color=4D6BFE" alt="Contributors" />
-  <img src="https://img.shields.io/github/commit-activity/m/dsh-tauri/deepseek-harness-desktop?&label=commits&color=4D6BFE" alt="Commit activity" />
+  <img src="https://img.shields.io/github/downloads/Chenxiaoliu77/dsh-xc-release/total?&label=downloads&color=4D6BFE" alt="Downloads" />
+  <img src="https://img.shields.io/github/stars/Chenxiaoliu77/dsh-xc-src?&label=stars&color=4D6BFE" alt="Stars" />
+  <img src="https://img.shields.io/github/contributors/Chenxiaoliu77/dsh-xc-src?&label=contributors&color=4D6BFE" alt="Contributors" />
+  <img src="https://img.shields.io/github/commit-activity/m/Chenxiaoliu77/dsh-xc-src?&label=commits&color=4D6BFE" alt="Commit activity" />
 </p>
 
 <p align="center">
@@ -59,15 +59,14 @@
 
 Plugins propios distribuidos con los recursos del escritorio:
 
-- [DSH Tauri](https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri) — Plugin central: comunicación del escritorio con Harness, adaptadores de versión y gestión de dependencias de plugins
-- [DSH Tauri UI](https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-ui) — Interfaz de ajustes del escritorio, componentes nativos del núcleo, temas y paletas
-- [DSH Tauri Worktree](https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-worktree) — Worktrees Git por sesión y checkout
-- [DSH Tauri Extension](https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-extension) — Gestor oficial de plugins, mercado de plugins, Skills y MCP
-- [DSH Tauri Archive](https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-archive) — Archivo y restauración de chats
+- [DSH Tauri](https://github.com/Chenxiaoliu77/dsh-xc-src/tree/main/packages/builtin-plugin-tauri) — Plugin central: comunicación del escritorio con Harness, adaptadores de versión y gestión de dependencias de plugins
+- [DSH Tauri UI](https://github.com/Chenxiaoliu77/dsh-xc-src/tree/main/packages/builtin-plugin-ui) — Interfaz de ajustes del escritorio, componentes nativos del núcleo, temas y paletas
+- [DSH Tauri Extension](https://github.com/Chenxiaoliu77/dsh-xc-src/tree/main/packages/builtin-plugin-extension) — Gestor oficial de plugins, mercado de plugins, Skills y MCP
+- [DSH Tauri Archive](https://github.com/Chenxiaoliu77/dsh-xc-src/tree/main/packages/builtin-plugin-archive) — Archivo y restauración de chats
 - [DSH Pet Lite](https://github.com/hairyf/dsh-pet-lite) — Plugin de mascota de escritorio ligero; instálalo desde la página de plugins
-- [DSH Tauri Model](https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-model) — Selección de modelos, parámetros y configuración automática
-- [DSH Tauri Remote](https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-remote) — Conexiones Harness remotas y sincronización por SSH, además de compartir el Harness local por LAN o túnel público
-- [DSH Tauri Notification](https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-notification) — Notificaciones de conversaciones y acciones
+- [DSH Tauri Model](https://github.com/Chenxiaoliu77/dsh-xc-src/tree/main/packages/builtin-plugin-model) — Selección de modelos, parámetros y configuración automática
+- [DSH Tauri Remote](https://github.com/Chenxiaoliu77/dsh-xc-src/tree/main/packages/builtin-plugin-remote) — Conexiones Harness remotas y sincronización por SSH, además de compartir el Harness local por LAN o túnel público
+- [DSH Tauri Notification](https://github.com/Chenxiaoliu77/dsh-xc-src/tree/main/packages/builtin-plugin-notification) — Notificaciones de conversaciones y acciones
 
 ## Preajustes opcionales
 
@@ -81,11 +80,11 @@ El asistente ofrece los siguientes plugins comunitarios para instalar a demanda.
 - [DSH OPS](https://github.com/T-Auto/dsh-ops) — Herramientas de operaciones de bajo nivel para reducir el consumo de tokens y el tiempo de ejecución
 - [Billion Context](https://github.com/ranxianglei/billion-context) — Compresión de contexto y restauración del historial
 
-Pedí preajustes nuevos o actualizados mediante [Issues](https://github.com/dsh-tauri/deepseek-harness-desktop/issues). Las versiones disponibles siguen las reglas de compatibilidad del manifiesto.
+Pedí preajustes nuevos o actualizados mediante [Issues](https://github.com/Chenxiaoliu77/dsh-xc-src/issues). Las versiones disponibles siguen las reglas de compatibilidad del manifiesto.
 
 ## Inicio rápido
 
-Descargá el instalador de tu plataforma y arquitectura desde [Releases](https://github.com/dsh-tauri/deepseek-harness-desktop/releases):
+Descargá el instalador de tu plataforma y arquitectura desde [Releases](https://github.com/Chenxiaoliu77/dsh-xc-release/releases):
 
 | Plataforma | Requisitos | Instalador |
 | --- | --- | --- |
@@ -122,7 +121,7 @@ sudo dnf install dsh-tauri        # estable
 
 **DSH Mobile** accede al Harness de tu computadora por LAN o un túnel público; no ejecuta el núcleo en el teléfono.
 
-- **Android**: descargá un APK desde [Releases](https://github.com/dsh-tauri/deepseek-harness-desktop/releases).
+- **Android**: descargá un APK desde [Releases](https://github.com/Chenxiaoliu77/dsh-xc-release/releases).
 - **iOS**: instalá la beta mediante la [invitación de TestFlight](https://testflight.apple.com/join/kYXkpnp1), según la aprobación y los cupos disponibles. Los IPA sin firmar de Releases requieren tu propia firma.
 
 Activá la opción de compartir en la barra superior del escritorio y escaneá el QR para emparejar. La computadora, Harness y el túnel deben seguir en línea. El acceso no es de solo lectura; no publiques QR ni códigos de acceso. Consultá la [guía de acceso remoto móvil en inglés](https://dshtauri.mintlify.site/en/guides/mobile-remote-access).
@@ -186,7 +185,7 @@ Consultá la [guía en inglés](<./docs/DEVELOPMENT.md>) o la [guía en chino](<
 
 ## Contributors
 
-![Contributors](https://contrib.rocks/image?repo=dsh-tauri/deepseek-harness-desktop)
+![Contributors](https://contrib.rocks/image?repo=Chenxiaoliu77/dsh-xc-src)
 
 ## Licencia
 

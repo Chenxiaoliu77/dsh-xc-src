@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/dsh-tauri/deepseek-harness-desktop">
+  <a href="https://github.com/Chenxiaoliu77/dsh-xc-src">
     <img src="public/logo.svg" width="96" alt="DSH XC Desktop" />
   </a>
 </p>
@@ -18,16 +18,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsh-tauri/deepseek-harness-desktop/releases">
-    <img src="https://img.shields.io/github/v/release/dsh-tauri/deepseek-harness-desktop?&label=Release&color=4D6BFE" alt="Release" />
+  <a href="https://github.com/Chenxiaoliu77/dsh-xc-release/releases">
+    <img src="https://img.shields.io/github/v/release/Chenxiaoliu77/dsh-xc-release?&label=Release&color=4D6BFE" alt="Release" />
   </a>
   <img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-4d6bfe" alt="Recommended DSH 0.2.2-rc.5" />
-  <img src="https://img.shields.io/github/license/dsh-tauri/deepseek-harness-desktop" alt="MIT License" />
+  <img src="https://img.shields.io/github/license/Chenxiaoliu77/dsh-xc-src" alt="MIT License" />
   <br>
-  <img src="https://img.shields.io/github/downloads/dsh-tauri/deepseek-harness-desktop/total?&label=downloads&color=4D6BFE" alt="Downloads" />
-  <img src="https://img.shields.io/github/stars/dsh-tauri/deepseek-harness-desktop?&label=stars&color=4D6BFE" alt="Stars" />
-  <img src="https://img.shields.io/github/contributors/dsh-tauri/deepseek-harness-desktop?&label=contributors&color=4D6BFE" alt="Contributors" />
-  <img src="https://img.shields.io/github/commit-activity/m/dsh-tauri/deepseek-harness-desktop?&label=commits&color=4D6BFE" alt="Commit activity" />
+  <img src="https://img.shields.io/github/downloads/Chenxiaoliu77/dsh-xc-release/total?&label=downloads&color=4D6BFE" alt="Downloads" />
+  <img src="https://img.shields.io/github/stars/Chenxiaoliu77/dsh-xc-src?&label=stars&color=4D6BFE" alt="Stars" />
+  <img src="https://img.shields.io/github/contributors/Chenxiaoliu77/dsh-xc-src?&label=contributors&color=4D6BFE" alt="Contributors" />
+  <img src="https://img.shields.io/github/commit-activity/m/Chenxiaoliu77/dsh-xc-src?&label=commits&color=4D6BFE" alt="Commit activity" />
 </p>
 
 <p align="center">
@@ -80,11 +80,11 @@
 - [DSH OPS](https://github.com/T-Auto/dsh-ops) — 底层操作工具，减少 Token 消耗与任务耗时
 - [Billion Context](https://github.com/ranxianglei/billion-context) — 上下文压缩与历史恢复
 
-新增或更新预设请提交 [Issue](https://github.com/dsh-tauri/deepseek-harness-desktop/issues)；可用版本由清单中的内核兼容规则决定。
+新增或更新预设请提交 [Issue](https://github.com/Chenxiaoliu77/dsh-xc-src/issues)；可用版本由清单中的内核兼容规则决定。
 
 ## 快速开始
 
-从 [Releases](https://github.com/dsh-tauri/deepseek-harness-desktop/releases) 下载对应平台与架构的安装包：
+从 [Releases](https://github.com/Chenxiaoliu77/dsh-xc-release/releases) 下载对应平台与架构的安装包：
 
 | 平台 | 要求 | 安装包 |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ sudo dnf install dsh-tauri        # 正式版
 
 **DSH Mobile** 通过局域网或公网隧道访问电脑上的 Harness，不在手机运行内核。
 
-- **Android**：从 [Releases](https://github.com/dsh-tauri/deepseek-harness-desktop/releases) 下载 APK。
+- **Android**：从 [Releases](https://github.com/Chenxiaoliu77/dsh-xc-release/releases) 下载 APK。
 - **iOS**：通过 [TestFlight 邀请](https://testflight.apple.com/join/kYXkpnp1)安装测试版，以审核与名额为准；Release 中的未签名 IPA 需自行签名。
 
 在桌面顶部**远程**开启分享，手机扫码配对；电脑、Harness 与所用隧道须在线。远程访问并非只读，请勿公开二维码或访问码，详见[手机远程访问指南](https://dshtauri.mintlify.site/zh-CN/guides/mobile-remote-access)。
@@ -185,7 +185,7 @@ Windows 启动失败时会通过原生对话框显示具体错误。若出现 `S
 
 ## Contributors
 
-![Contributors](https://contrib.rocks/image?repo=dsh-tauri/deepseek-harness-desktop)
+![Contributors](https://contrib.rocks/image?repo=Chenxiaoliu77/dsh-xc-src)
 
 ## License
 

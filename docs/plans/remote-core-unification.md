@@ -5,7 +5,7 @@
 - 涉及仓库：`deepseek-harness-desktop`（本文件所在仓库）
 - 关键组件：`apps/desktop/src-tauri`（桌面壳 Rust）、`apps/desktop/src`（壳 UI）、
   `packages/builtin-plugin-remote`（`dsh-tauri-remote` 插件，SSH 侧实现）
-- 状态：**P0 已合入（#1555、#1557）；P1 已拆分：远端 Core 只读 #1563 已合入，远端 Profile 只读 #1564 同步主分支后待合入**
+- 状态：**P0 已合入（#1555、#1557）；P1 已拆分：远端 Core 只读 #1563 已合入，远端 Profile 只读 #1564 已合入（merge `7f77ec3`，2026-11-18）**
 - 阶段划分见第 6 节；每个阶段单独成 PR，后一阶段以前一阶段的设计或实现为 base
 
 ## 0. PR 拆分与依赖
@@ -19,7 +19,7 @@
 | #1555 | P0 只读契约、路由、生成客户端与 Rust 白名单 | #1557 | MERGED |
 | #1561 | P1 远端 Core 与远端 Profile 只读查看 | #1555、#1557 | CLOSED（拆分为 #1563 / #1564） |
 | #1563 | P1 远端 Core 只读查看 | #1555、#1557 | MERGED |
-| #1564 | P1 远端 Profile 只读查看 | #1563 | OPEN |
+| #1564 | P1 远端 Profile 只读查看 | #1563 | MERGED（`7f77ec3`，2026-11-18） |
 | #1565 | P2-1 远端核心清单与按版本下载 | #1563 | MERGED |
 | P2-2 | 远端核心切换与回滚 | P2-1 | NOT STARTED |
 | P2-3 | 远端核心卸载 | P2-2 | NOT STARTED |
@@ -318,7 +318,7 @@ UI 侧必须按 `host/service/session.ts` 的 `role.remote`（`DSH_REMOTE_SESSIO
 | 阶段 | 内容 | 是否改行为 | 状态 |
 | --- | --- | --- | --- |
 | P0 | 冻结中立视图模型、状态判定与行身份；插件加只读路由骨架（`GET core/versions`、`GET core/current`）+ 契约与 genapi 生成 + Rust 白名单打通 | 否（纯新增） | MERGED |
-| P1 | 全部远端机器、版本目录、当前槽位、远端档案及只读 UI；Core 与 Profile 页面复用同一机器选择交互 | 少量 | MERGED（#1563）+ OPEN（#1564） |
+| P1 | 全部远端机器、版本目录、当前槽位、远端档案及只读 UI；Core 与 Profile 页面复用同一机器选择交互 | 少量 | MERGED（#1563、#1564） |
 | P2-1 | 核心面板按目标管理本机或某台远端机器；远端清单与本机同构展示，并可按版本下载（长任务 + 事件流） | 少量 | MERGED（#1565） |
 | P2-2 | 切换远端机器当前使用的版本（目录互换 + 重启实例 + 重建连接），回滚即切回 | 是 | NOT STARTED |
 | P2-3 | 卸载远端机器上不再需要的版本副本 | 少量 | NOT STARTED |
@@ -349,6 +349,22 @@ UI 侧必须按 `host/service/session.ts` 的 `role.remote`（`DSH_REMOTE_SESSIO
 - 新增 `0400` 无搜索权限、`0300` 无读取权限的真实目录回归。
 - Rust 远端桥接测试由上游 CI 运行，当前 19 个用例。
 - 新增 Profile 端点重复运行 `genapi` 无工作区漂移。
+
+### 6.3 P2-2「切换远端核心版本 / 回滚」依赖评审（2026-11-30 到期复盘）
+
+前置：P2-1（#1565）已 MERGED；P1（#1563、#1564）已 MERGED。P2-2 可按依赖表开 PR。
+
+| 评审项 | 结论 | 证据锚点 |
+| --- | --- | --- |
+| 槽位目录与幂等安装 | 已具备 | `bootstrap.utils.ts:580` `buildCoreVersionInstallScript()` 已按 `options.slot` 生成 `$ROOT/dependencies/<slot>`，`REINSTALL=1` 幂等标记在 L584，`flatten_move` 在 L654，旧槽位 `mv "$SLOT" "$TMP/replaced"` 后 `mv "$READY" "$SLOT"` 的原子发布在 L656-659；slot 名白名单 `/^[\w.-]+$/` 在 L582 |
+| 任务事件流 | 可复用，不需新协议 | `bootstrap.utils.ts:73` `parseBootstrapLine()` 已解析 `::dsh <stage> <line>`；契约层 `{ taskId }` + 事件流在 §4.4 已冻结，切换/回滚复用现有 task 流即可 |
+| 远端当前槽位持久化 | **缺口，需新增** | `config/runtime.ts:16` 仅 `STATE_DOCUMENT='machines.json'`，`state.ts` 46 行无版本/槽位字段；按 §4.2 `CoreRowRef` 需持久化 `targetId → activeSlot` 及 `slot → { tag, digest }` |
+| 激活动作（切换 = 重启实例） | **缺口，需新增** | `service/core.ts` 236 行只做版本枚举（`parseRemoteCopies`）；`utils/plugins-sync.ts:206/301` 已确认「两端版本不一致会重启共享实例」，切换必须显式重启远端实例并重建隧道/连接（`service/tunnel.ts:211` `activate()`、`service/machine.ts:581` 已处理重启窗口 502） |
+| 回滚语义 | 与切换同一原语 | 回滚=切回前一次 `activeSlot`；依赖上一条持久化字段。切换与回滚共用一条 `activate(targetId, slotKey)` 行操作，不新增独立协议 |
+| 配置承载 | 无需改 schema | `config/schema.ts` 现有 `startCommand`、`healthPollAttempts`、`reconnect*` 已覆盖重启与健康等待；新增字段进 `machines.json` 状态而非 ConfigSchema |
+| UI 能力裁剪 | 已具备契约 | §4.3 capabilities 表已冻结 `activate` / `removeSlot` 远端「待补」，本 PR 落地后把远端两列改 ✅；React 聚合路径在 §4.6 已定，不动 Rust 白名单 |
+
+结论：P2-2 可作为独立 PR 开出，范围 = ①`state.ts` + `config/runtime.ts` 增 `activeSlot` / `slot→tag,digest` 持久化 ②`core.ts` 增 `activate(targetId, slotKey)` 行操作，复用 `buildCoreVersionInstallScript` 的槽位布局与 `::dsh` task 流，切换后触发远端实例重启 + 隧道重连 ③`capabilities` 表远端两列转 ✅。不触碰 `buildInstallScript()` 首装路径与 Rust 白名单，避免与 P2-1 已合入代码冲突。
 
 ---
 

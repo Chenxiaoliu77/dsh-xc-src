@@ -20,7 +20,7 @@ IN SCOPE:
 - .github/workflows/release.yml（verify-assets 两个 gate 输出接 summary）
 - docs/plans/task.md、scripts/backup-task-state.sh（执行基础设施）
 OUT OF SCOPE (do not touch):
-- git add / git commit / git push（安全边界，执行期禁止）
+- git add / git commit / git push（执行期安全边界；实施成果已在交付期由 b13add8 提交推送至 origin/source 与 src/main，不在本执行契约内追加）
 - 静态 Regex::new 字面量的 unwrap（零收益改写，保持原样）
 - 公开仓 CI run #12 的环境性失败（本机已证伪，不改码）
 - 插件相关代码与构建命令（Dev 热重载保护）
@@ -46,7 +46,7 @@ STOP and re-plan if：任一 subtask 需要修改 OUT OF SCOPE 文件、耗时�
 ### Task 2 — 消除 CI 无 tag fatal 噪音（completed）
 - Decisions: 根因是 bumpp 的 execSync 在 fixture 无 tag 时把 `git describe` 的 fatal 直接写到宿主 stderr；用「fixture 先 init/commit/tag，再 versionBump」从源头消除，而非在脚本里过滤 stderr。第一次尝试在 run() 里过滤 spawnSync 的 stderr 无效（bumpp 是独立子进程），已回撤。
 - Files modified: .github/scripts/check-mobile-release.mjs（git 时序前移 + 删除重复 init 块 + run() 恢复原状 + tag 行改模板字面量）。
-- State to carry forward: stderr 0 字节、exit 0、eslint 0；Task1 的 4 处 unwrap 替换与 budget 3202/3214 production 13/25 保持不变。
+- State to carry forward: stderr 0 字节、exit 0、eslint 0；Task1 的 4 处 unwrap 替换保持不变，当时预算为 3202/3214 production 13/25；后续治理已降至 3200/3214 production 11/25。
 - Test status: `node .github/scripts/check-mobile-release.mjs` RC=0 STDERR_BYTES=0；`./node_modules/.bin/eslint .github/scripts/check-mobile-release.mjs` ESLINT_RC=0。
 - Backup: .temp/task-backups/20261130-121953（FILES=4）。
 - Next unblocked task: Task 3（推广 tee -a $GITHUB_STEP_SUMMARY 到其他 gate）。
@@ -69,7 +69,7 @@ Do NOT assume the in_progress task is complete.
 ### Task 4 — 全量复核（completed）
 - Decisions: 验证矩阵全绿即完成任务；eslint RC=2 已定位为误把 .sh 脚本名写成 .mjs 传给 eslint（脚本不存在），对实际改动的 3 个 .mjs 跑 eslint 为 0；子模块 CRLF 噪音已 checkout 恢复。
 - Files modified: docs/plans/task.md（状态与快照）；无新增业务代码。
-- State to carry forward: 工作树仅 5 个业务改动 + 2 个新增基础设施文件，diff --check 0，budget 3202/3214 production 13/25 improved=12，cargo check --locked RC=0，全部 gate tee summary YAML parse 通过。
+- State to carry forward: 实施期工作树为 5 个业务改动 + 2 个新增基础设施文件，diff --check 0，budget 3200/3214 production 11/25 improved=14（含后续 icon unwrap 兜底），cargo check --locked RC=0，全部 gate tee summary YAML parse 通过；成果已由 b13add8 在交付期提交推送双端。
 - Test status: .temp/full-verify.sh 全绿；.temp/cargo-check-ratchet.sh CARGO_CHECK_RC=0；eslint 3 个 .mjs 全 0；diff --check 0。
 - Backup: .temp/task-backups/20261130-122200（FILES=5）。
 - Next unblocked task: 无；全部任务完成，进入 handoff。
@@ -77,6 +77,8 @@ Do NOT assume the in_progress task is complete.
 Do NOT assume the in_progress task is complete.
 
 ## Handoff
+
+交付期补记：2026-11-30 由 b13add8 提交并推送 origin/source 与 src/main，双端指针一致；当前 unwrap 预算 3200/3214 production 11/25 improved=14，版本身份 0.34.1 五文件一致。
 
 ```yaml
 next_skill: verification-loop
@@ -86,4 +88,6 @@ tasks_completed: [1, 2, 3, 4]
 all_gates_cleared: true
 all_steps_verified: true
 de_sloppify_run: true
+delivery_commit: b13add8
+current_unwrap_budget: 3200/3214 production 11/25 improved=14
 ```
