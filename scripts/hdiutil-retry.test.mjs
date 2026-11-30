@@ -1,11 +1,10 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, expect, it } from 'vitest'
 
-import { spawnSync } from 'node:child_process'
 const bashAvailable = spawnSync('bash', ['-c', 'true']).status === 0
 const wrapper = fileURLToPath(new URL('./hdiutil-retry/hdiutil', import.meta.url))
 

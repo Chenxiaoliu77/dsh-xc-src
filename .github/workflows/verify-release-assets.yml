@@ -75,7 +75,7 @@ jobs:
           EXISTING="$(gh api "repos/${GH_REPO}/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$TITLE\") | .number][0] // empty")"
           if [ -z "$EXISTING" ]; then
             gh issue create --title "$TITLE" --body "发布后资产端到端校验失败。
-          
+
           tag: $TAG
           run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
