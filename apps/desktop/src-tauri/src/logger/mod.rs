@@ -261,7 +261,7 @@ pub fn init() {
         time::format_description::parse_borrowed::<2>(
             "[year]-[month]-[day] [hour]:[minute]:[second].[subsecond digits:3]Z",
         )
-        .unwrap(),
+        .unwrap_or_else(|error| unreachable!("static time format is valid: {error}")),
     );
     let stdout_layer = fmt::layer()
         .with_writer(std::io::stdout)
@@ -348,7 +348,7 @@ pub fn log_frontend(level: FrontendLevel, target: &str, message: &str) {
         let fmt = time::format_description::parse_borrowed::<2>(
             "[year]-[month]-[day] [hour]:[minute]:[second].[subsecond digits:3]Z",
         )
-        .unwrap();
+        .unwrap_or_else(|error| unreachable!("static time format is valid: {error}"));
         let ts = now
             .format(&fmt)
             .unwrap_or_else(|_| "1970-01-01 00:00:00.000Z".to_string());

@@ -204,10 +204,14 @@ jobs:
           merge-multiple: true
 
       - name: Verify gate self-test
-        run: node .github/scripts/verify-local-assets.mjs --self-test
+        run: |
+          set -o pipefail
+          node .github/scripts/verify-local-assets.mjs --self-test | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Verify installer/sha256 pairs
-        run: node .github/scripts/verify-local-assets.mjs --dir release-assets
+        run: |
+          set -o pipefail
+          node .github/scripts/verify-local-assets.mjs --dir release-assets | tee -a "$GITHUB_STEP_SUMMARY"
 
   finalize:
     name: Publish GitHub Release

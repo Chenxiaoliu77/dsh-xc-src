@@ -62,7 +62,9 @@ jobs:
           persist-credentials: false
 
       - name: Verify all release version files agree
-        run: node --input-type=module -e "import { readReleaseIdentity } from './scripts/release-identity.mjs'; console.log(JSON.stringify(readReleaseIdentity(process.cwd()).versions))"
+        run: |
+          set -o pipefail
+          node --input-type=module -e "import { readReleaseIdentity } from './scripts/release-identity.mjs'; console.log(JSON.stringify(readReleaseIdentity(process.cwd()).versions))" | tee -a "$GITHUB_STEP_SUMMARY"
 
   asset-gate-selftest:
     name: Release asset gate self-test
@@ -76,7 +78,9 @@ jobs:
           persist-credentials: false
 
       - name: Verify gate logic
-        run: node .github/scripts/verify-local-assets.mjs --self-test
+        run: |
+          set -o pipefail
+          node .github/scripts/verify-local-assets.mjs --self-test | tee -a "$GITHUB_STEP_SUMMARY"
 
   # 子仓库指针一致性前置（issue #1384）：发布顺序出错时，指针会先于子仓库推送，
   # 之后所有平台的 Checkout 会各自报一遍 `not our ref`，看起来像 5 个平台同时崩。

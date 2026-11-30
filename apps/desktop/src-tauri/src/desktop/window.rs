@@ -587,8 +587,8 @@ fn track_harness_document(app: &AppHandle, guest: &Webview, owner: &str, url: &U
     let view = guest.clone();
     let proof = format!(
         "Boolean(location.origin === {} && Array.isArray(window.__DSH_BOOT__?.entries) && window.__TAURI_INTERNALS__?.metadata?.currentWebview?.label === {})",
-        serde_json::to_string(&url.origin().ascii_serialization()).unwrap(),
-        serde_json::to_string(guest.label()).unwrap()
+        serde_json::to_string(&url.origin().ascii_serialization()).unwrap_or_default(),
+        serde_json::to_string(guest.label()).unwrap_or_default()
     );
     tauri_runtime_electron::on_webview_load_state(guest, move |event| {
         let (revision, snapshot) = {

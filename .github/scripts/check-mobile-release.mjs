@@ -36,8 +36,14 @@ try {
     copyFileSync(path.join(repo, file), path.join(root, file))
   }
   const code = json('apps/native/app.json').expo.android.versionCode
+  process.chdir(root)
+  git('init', '-b', 'main')
+  git('add', '.')
+  git('-c', 'user.name=Release Check', '-c', 'user.email=release-check@example.invalid', 'commit', '-m', 'fixture')
+  git('tag', `v${version}`)
   const options = await loadBumpConfig({ configFilePath: path.join(repo, 'bump.config.ts'), release: version, commit: false, tag: false, push: false, confirm: false, ignoreScripts: true, printCommits: false }, root)
   await versionBump({ ...options, cwd: root })
+  process.chdir(repo)
   assert.equal(readReleaseIdentity(root).version, version)
   const cargoName = readFileSync(path.join(root, 'apps/desktop/src-tauri/Cargo.toml'), 'utf8').match(/^name = "([^"]+)"/m)[1]
   const lockPackage = readFileSync(path.join(root, 'apps/desktop/src-tauri/Cargo.lock'), 'utf8').split('[[package]]').find(block => block.includes(`name = "${cargoName}"`))
@@ -58,11 +64,7 @@ try {
     assert.equal(json('apps/native/app.json').expo.version, '0.3.0')
     writeFileSync(nativeFile, native)
   }
-  git('init', '-b', 'main')
-  git('add', '.')
-  git('-c', 'user.name=Release Check', '-c', 'user.email=release-check@example.invalid', 'commit', '-m', 'fixture')
   const source = git('rev-parse', 'HEAD')
-  git('tag', `v${version}`)
   git('update-ref', 'refs/remotes/origin/main', source)
   const bashProbe = spawnSync('bash', ['-c', 'exit 0'], { encoding: 'utf8' })
   const bashAvailable = bashProbe.status === 0
