@@ -36,6 +36,10 @@ use crate::utils::show_main_window;
 
 pub const SHELL_NAV_HEIGHT: u32 = 44;
 
+const fn use_browser_host(debug_assertions: bool, shell_dev: bool, has_dev_url: bool) -> bool {
+    !debug_assertions || shell_dev || !has_dev_url
+}
+
 #[cfg(target_os = "macos")]
 const TRAFFIC_LIGHT_INSET_X: f64 = 18.0;
 
@@ -879,17 +883,20 @@ pub fn build_main_window(
 
     let _geometry_restore = tauri_plugin_window_state::GeometryRestoreGuard::begin();
 
-    let dev_webview_tag_mode =
-        cfg!(debug_assertions) && !cfg!(feature = "dsh-shell-dev") && app.config().build.dev_url.is_some();
+    let browser_host_mode = use_browser_host(
+        cfg!(debug_assertions),
+        cfg!(feature = "dsh-shell-dev"),
+        app.config().build.dev_url.is_some(),
+    );
     let _host_paths = {
         let setup = tauri_runtime_electron::WebviewSetup::new(MAIN_WINDOW_LABEL)
             .authenticated_web_host_session_key(
                 crate::desktop::session_key::window_authenticated_session_key(app, MAIN_WINDOW_LABEL),
             );
-        let setup = if dev_webview_tag_mode {
-            setup
-        } else {
+        let setup = if browser_host_mode {
             setup.browser_host()
+        } else {
+            setup
         };
         setup.preload_script(include_str!("preload.js.inc"))
     };
@@ -900,9 +907,7 @@ pub fn build_main_window(
             .title(crate::desktop::product_name(app))
             .initialization_script(include_str!("browser.js.inc"))
             .initialization_script(page_locale_script(&setting));
-    if let Some(injection) = (!cfg!(debug_assertions)
-        || cfg!(feature = "dsh-shell-dev")
-        || app.config().build.dev_url.is_none())
+    if let Some(injection) = browser_host_mode
         .then(|| crate::desktop::shell::ShellInjection::new(main_shell_theme(app, None)))
         .flatten()
     {
@@ -1063,6 +1068,28 @@ mod tests {
         }
 
         assert!(load_exe_icons(std::path::Path::new("C:/dsh-missing-icon.exe")).is_none());
+    }
+}
+
+#[cfg(test)]
+mod webview_mode_tests {
+    use super::use_browser_host;
+
+    #[test]
+    fn browser_host_is_disabled_only_for_dev_webview_tag_mode() {
+        let cases = [
+            (true, false, true, false, "dev 且带 dev_url 走 webview tag"),
+            (true, false, false, true, "dev 无 dev_url 走 browser host"),
+            (true, true, true, true, "dev shell-dev 特性走 browser host"),
+            (true, true, false, true, "dev shell-dev 无 dev_url 走 browser host"),
+            (false, false, true, true, "release 带 dev_url 走 browser host"),
+            (false, false, false, true, "release 无 dev_url 走 browser host"),
+            (false, true, true, true, "release shell-dev 带 dev_url 走 browser host"),
+            (false, true, false, true, "release shell-dev 无 dev_url 走 browser host"),
+        ];
+        for (debug, shell_dev, has_dev_url, expected, label) in cases {
+            assert_eq!(use_browser_host(debug, shell_dev, has_dev_url), expected, "{label}");
+        }
     }
 }
 

@@ -29,3 +29,23 @@ node .github/scripts/verify-local-assets.mjs --self-test
 node .github/scripts/verify-local-assets.mjs --dir <产物目录>
 node --input-type=module -e "import { readReleaseIdentity } from './scripts/release-identity.mjs'; console.log(JSON.stringify(readReleaseIdentity(process.cwd()).versions))"
 ```
+## 4. dev/prod WebviewSetup 形态差异（白屏回归契约）
+
+桌面主窗口有两套互斥形态，改 `apps/desktop/src-tauri/src/desktop/builder.rs` 时必须对齐，否则 dev 版白屏：
+
+| 形态 | 触发条件 | WebviewSetup | 内容承载 |
+| --- | --- | --- | --- |
+| 生产 / 注入态 | `!debug_assertions` 或 `dsh-shell-dev` feature 或无 `dev_url` | `.browser_host()` 租约模式 | ShellInjection 注入，主窗口直接导航 |
+| 开发 / webview-tag 态 | `debug_assertions && !dsh-shell-dev && dev_url.is_some()` | 不启用 browser_host | 页面内 `<webview src>` 承载 dsh web |
+
+**双根因（commit c7cbd11 修复，勿回退）**：
+1. dev 误启用 `browser_host()` 租约 → 页面 `<webview>` 从未 `acquire()` 租约 → `will-attach-webview` 被 `preventDefault` → guest 帧不加载（白屏）。
+2. dev `get_runtime_info` 的 `service_url` 无 token → 页面级直连 dsh web 被认证拒绝（About 同时显示 `-`）。
+
+**守卫契约**：
+- 形态判定由 `builder.rs` 同文件纯函数 `use_browser_host(debug, shell_dev, has_dev_url)` 单点裁决，WebviewSetup 分支与 ShellInjection 分支共用，真值表单测守护。
+- 该函数由编译期 `cfg!(debug_assertions)` 派生，release 恒返回 true → 生产路径字节级不变。
+- dev 分支注入的 token 来自内核启动输出 `auth::launch_url(port)`，非硬编码。
+- 禁止源码反查型测试（见 `docs/specs/testing.md` D1）；改形态必须更新真值表而非改断言。
+
+**回归验证**：dev 版起后用 CDP 取 guest target + 宿主帧 `get_desktop_about`，断言 version=0.34.1、repo 指向自有仓、界面非白。
