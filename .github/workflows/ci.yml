@@ -50,6 +50,22 @@ jobs:
           set -o pipefail
           node scripts/check-unwrap-budget.mjs check | tee -a "$GITHUB_STEP_SUMMARY"
 
+  test-split-gate:
+    name: extracted test modules retain baseline count
+    needs: pre_job
+    if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify extracted test modules retain baseline test count
+        run: |
+          set -o pipefail
+          node .github/scripts/check-test-split.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
   version-consistency:
     name: Release version consistency
     needs: pre_job

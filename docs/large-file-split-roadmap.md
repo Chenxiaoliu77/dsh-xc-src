@@ -10,15 +10,17 @@
 | apps/desktop/src-tauri/src/service/plugin/internal/mod.rs | 2351 | 1279 | 948 | `#[cfg(test)] mod tests` @ L1349 |
 | apps/desktop/src-tauri/src/service/cli/shim/build.rs | 2311 | 811 | 1500 | `#[cfg(test)] mod tests` @ L812 |
 
-关键事实：**三个文件的体积主要由测试撑起**（测试合计 4633 行 > 生产合计 3495 行）。因此拆分优先级不是"生产逻辑太乱"，而是"测试与生产混杂、单文件编译单元过大"。第一步应是把 `mod tests` 外移到同目录的 `<name>_tests.rs`（Rust 惯用 `#[path = "..." ] mod tests`），再谈生产逻辑分组。
+关键事实：**三个文件的体积主要由测试撑起**（测试合计 4633 行 > 生产合计 3495 行）。因此拆分优先级不是"生产逻辑太乱"，而是"测试与生产混杂、单文件编译单元过大"。第一步应是把 `mod tests` 外移到同目录的 `<name>_tests.rs`（edition 2024 惯用法：源文件末尾保留 `#[cfg(test)] mod tests;`，由编译器默认解析到同名子目录，模块层级与 `super` 语义不变），再谈生产逻辑分组。
 
 ## 拆分策略（按收益/风险排序）
 
 ### R1 外移测试模块（最先做，零行为改动）
 
+状态：已实施（2026-12-01）。外移前后测试函数数完全对齐（process 47 / internal 28 / build 42），由 `.github/scripts/check-test-split.mjs` 在 CI 守门。
+
 三个文件各把 `mod tests` 块外移到独立文件：
 
-- process.rs L1406–3590 → `process/tests.rs` 或 `process_tests.rs`，原处 `#[cfg(test)] #[path = "..."] mod tests;`
+- process.rs L1406–3590 → `process/tests.rs`，原处 `#[cfg(test)] mod tests;`
 - internal/mod.rs L1349–2351 → 同目录 `internal/tests.rs`
 - shim/build.rs L812–2311 → 同目录 `build/tests.rs`
 
@@ -55,7 +57,7 @@
 
 ## 执行顺序与依赖
 
-1. R1（三文件测试外移）→ 独立 PR，零行为改动，可立即开
+1. R1（三文件测试外移）→ 已实施（2026-12-01），零行为改动，随 CI 守门脚本一同提交
 2. R2（process.rs 生产分组）→ 依赖 R1 完成，独立 PR
 3. R3（internal/mod.rs 生产分组）→ 依赖 R1 完成，与 R2 无依赖，可并行但建议串行以便回归定位
 4. R4 → 仅 R1，无固定时间
@@ -70,3 +72,9 @@
 ## 验收总则
 
 每个拆分 PR 必须满足：`cargo check --locked` RC=0、`cargo test` 测试数不减、unwrap budget `total/production` 只降不升、`git diff --check` RC=0、全仓 eslint（若涉 TS 无）RC=0、双端推送后指针一致。任一不满足即回退该 PR，不带着红灯进下一个。
+
+## 下一步建议
+
+1. **P1** 本轮 R1 外移（三文件）+ CI 守门脚本 + roadmap 状态同步，验证全绿后提交推送双端
+2. **P2** R2 拆 process.rs 生产逻辑为 5 模块（ownership/termination/windows_inspect/orphan/mod），独立 PR
+3. **P3** R3 拆 internal/mod.rs 生产逻辑为 4 模块，与 R2 串行以便回归定位
