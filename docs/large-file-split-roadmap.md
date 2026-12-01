@@ -28,6 +28,8 @@
 
 ### R2 process.rs 生产逻辑分组（1405 行 → 5 模块）
 
+状态：已实施（2026-12-01）。process.rs 1406 行 → 261 行；新建 process/ 下 ownership.rs（280）/termination.rs（90）/windows_inspect.rs（422）/orphan.rs（371）四模块。cargo check --locked 零 warning，cargo test --lib 1161 passed/0 failed/1 ignored 与基线一致。三个源码文本断言测试改为指向符号实际所在文件（orphan.rs / windows_inspect.rs），断言语义不变。
+
 按实测函数边界，生产部分天然分成五组：
 
 | 模块 | 行区间 | 主要符号 |
@@ -41,6 +43,8 @@
 依赖方向：mod.rs → 各子模块；windows_inspect.rs 依赖 ownership.rs 的数据结构；其余平级。无需改外部调用（公共 API 留在 mod.rs）。验收：`cargo check --locked` + `cargo test` 全绿、unwrap budget 只降不升。
 
 ### R3 internal/mod.rs 生产逻辑分组（1279 行 → 4 模块）
+
+状态：已实施（2026-12-01）。internal/mod.rs 1350 行 → 215 行；新建 internal/ 下 coordinator.rs/flight.rs/install.rs/diagnostics.rs 四模块。cargo check --locked 零 warning，cargo test --lib 1161 passed/0 failed/1 ignored 与基线一致。共享类型 EnsureCoordinator/EnsureSubscription/InternalPluginPhaseDetail 与 InternalPluginCheck 字段提升 pub(crate) 消可见性告警，ensure/cancel 靠 glob re-export 保对外导出。
 
 | 模块 | 行区间 | 主要符号 |
 | --- | --- | --- |
@@ -58,8 +62,8 @@
 ## 执行顺序与依赖
 
 1. R1（三文件测试外移）→ 已实施（2026-12-01），零行为改动，随 CI 守门脚本一同提交
-2. R2（process.rs 生产分组）→ 依赖 R1 完成，独立 PR
-3. R3（internal/mod.rs 生产分组）→ 依赖 R1 完成，与 R2 无依赖，可并行但建议串行以便回归定位
+2. R2（process.rs 生产分组）→ 已实施（2026-12-01），依赖 R1 完成，独立 PR
+3. R3（internal/mod.rs 生产分组）→ 已实施（2026-12-01），依赖 R1 完成，与 R2 无依赖，串行以便回归定位
 4. R4 → 仅 R1，无固定时间
 
 ## 不做什么
@@ -76,5 +80,5 @@
 ## 下一步建议
 
 1. **P1** 本轮 R1 外移（三文件）+ CI 守门脚本 + roadmap 状态同步，验证全绿后提交推送双端
-2. **P2** R2 拆 process.rs 生产逻辑为 5 模块（ownership/termination/windows_inspect/orphan/mod），独立 PR
-3. **P3** R3 拆 internal/mod.rs 生产逻辑为 4 模块，与 R2 串行以便回归定位
+2. **P2** R2 拆 process.rs 生产逻辑为 5 模块（ownership/termination/windows_inspect/orphan/mod），独立 PR —— 已实施（2026-12-01）
+3. **P3** R3 拆 internal/mod.rs 生产逻辑为 4 模块，与 R2 串行以便回归定位 —— 已实施（2026-12-01）

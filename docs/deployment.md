@@ -32,7 +32,23 @@ Windows 安装包用 `tauri build --bundles nsis`；`--bundles all` 在本机因
 
 提交推 `origin/source` 与 `src/main`，用 `git ls-remote` 核对两端 SHA 一致。
 每次发布保留上一版安装包作为回滚基线，删除旧包用精确路径 `stat` 逐个确认，
-避免误删。当前回滚基线：`0.34.1`（SHA-256 `8b8e8a0bb6e5fec0e26f975d5ecd21d5a8f2698b2009432b2662ae22185a5926`）。
+避免误删。当前回滚基线：`0.34.1`（126949150 字节，SHA-256 `8b8e8a0bb6e5fec0e26f975d5ecd21d5a8f2698b2009432b2662ae22185a5926`）。
+
+### 4.1 基线恢复（受控回滚）
+
+本地基线损坏、误删或哈希不符时，只从远端 release 资产恢复，不从本地未验证副本恢复。远端资产是唯一权威源。
+
+1. 核实本地状态：`stat -c %s <file>` 与 `sha256sum <file>`，与上面权威值比对；一致则无需恢复。
+2. 取远端资产：
+   ```bash
+   env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy \
+     gh release download v0.34.1 \
+     --repo Chenxiaoliu77/dsh-xc-release \
+     --pattern 'Deepseek.Harness.Desktop_0.34.1_x64-setup.exe' \
+     --dir <target>
+   ```
+3. 复验：大小须为 126949150 字节、SHA-256 须为 `8b8e8a0bb6e5fec0e26f975d5ecd21d5a8f2698b2009432b2662ae22185a5926`。
+4. 任一项不符立即停止，不落地、不覆盖现有文件；确认一致后才替换基线并重新核对双端指针。
 
 ## 5. 更新源一致性
 

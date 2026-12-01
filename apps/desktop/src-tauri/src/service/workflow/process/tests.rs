@@ -185,9 +185,9 @@
 
     #[test]
     fn orphan_port_reclaim_preserves_every_registered_profile_process() {
-        let source = include_str!("../process.rs");
+        let source = include_str!("./orphan.rs");
         let reclaim = source
-            .split("pub(super) fn reclaim_orphan_port(")
+            .split("fn reclaim_orphan_port(")
             .nth(1)
             .unwrap()
             .split("#[cfg(windows)]\n#[derive")
@@ -1533,7 +1533,7 @@ setTimeout(() => process.exit(0), 60000);
             assert_eq!(entry.created, expected);
             assert!(entry.command_line.ends_with(&raw));
 
-            let source = include_str!("../process.rs");
+            let source = include_str!("./windows_inspect.rs");
             let snapshot = source
                 .split("fn windows_process_snapshot(")
                 .nth(1)
