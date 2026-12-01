@@ -84,3 +84,17 @@
 1. **P1** 本轮 R1 外移（三文件）+ CI 守门脚本 + roadmap 状态同步，验证全绿后提交推送双端
 2. **P2** R2 拆 process.rs 生产逻辑为 5 模块（ownership/termination/windows_inspect/orphan/mod），独立 PR —— 已实施（2026-12-01）
 3. **P3** R3 拆 internal/mod.rs 生产逻辑为 4 模块，与 R2 串行以便回归定位 —— 已实施（2026-12-01）
+
+## 行数守卫与复审节奏
+
+守卫：`.github/scripts/check-file-split.mjs` + ci.yml `file-split-guard` job（run 46600482280 实测绿灯）。
+
+当前 LIMITS：process.rs 400 / internal/mod.rs 400（当前实测 261 / 215，余量约 1.6 倍）。
+
+复审节奏：
+
+- 每次新增拆分点（或某文件接近上限 90%，即 360 行）时复审 LIMITS 表：新拆的文件加入守卫，逼近上限的文件提前介入拆分。
+- 修改守卫阈值须同步本文件与本节记录，且负向验证一次（人为超限确认 FAIL）再合入。
+- R4 触发条件维持：出现独立变更热点或某类 shim 函数显著增长时重启评估，评估结论回写 R4 段。
+
+专项收口：大文件拆分（R1-R4）已于 2026-12-01 全部闭环，状态记录见 docs/plans/task.md「Follow-up Closure」。

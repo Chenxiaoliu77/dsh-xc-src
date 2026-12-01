@@ -91,3 +91,20 @@ de_sloppify_run: true
 delivery_commit: b13add8
 current_unwrap_budget: 3200/3214 production 11/25 improved=14
 ```
+
+## Follow-up Closure: 大文件拆分专项（R1-R4）
+
+Date: 2026-12-01
+
+状态：**已闭环**。四阶段全部实施或评估收口：
+
+- R1 外移三个测试模块（process/internal/build tests.rs）——已完成（commit b537ce9 链路）
+- R2 拆 process.rs 生产逻辑 4 子模块——已完成（commit e1489cd，1406→261 行，1161 单测零行为改动）
+- R3 拆 internal/mod.rs 生产逻辑 4 子模块——已完成（commit e1489cd，1350→215 行，零行为改动）
+- R4 shim/build.rs 评估——维持不拆（17 个无状态纯文本构建函数、无独立变更热点，评估留痕见 docs/large-file-split-roadmap.md）
+
+防回流守卫：.github/scripts/check-file-split.mjs（process.rs/internal/mod.rs 各 400 行上限）+ ci.yml file-split-guard job，已在 run 46600482280 实测绿灯（split files stay split = success）。守卫正负双向本机验证通过（261/215 PASS、人为抬升 461 行 FAIL）。
+
+交付 commit：df6e019（roadmap）→ b537ce9（R1）→ e1489cd（R2+R3）→ 9871258（文档头+守卫+R4 留痕），origin/source 与 src/main 双端同指针。
+
+后续维护口径：新增拆分点时把文件加进 check-file-split.mjs 的 LIMITS 表即可；R4 触发条件=出现独立变更热点或某类 shim 函数显著增长（见 roadmap R4 段）。
