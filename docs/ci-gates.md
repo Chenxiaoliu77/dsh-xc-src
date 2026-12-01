@@ -6,7 +6,8 @@
 
 - `version-consistency` job：调用 `readReleaseIdentity()` 校验全部版本文件一致。
 - `asset-gate-selftest` job：`node .github/scripts/verify-local-assets.mjs --self-test`，四组 fixture（正常 / 指纹篡改 / 指纹缺失 / 嵌套目录）。
-- 两者均 `needs: pre_job`，跳过标志由 skip-duplicate-actions 控制。
+- `native` job：`Dev webview probe self-test` step 跑 `node .github/scripts/verify-dev-webview.mjs --self-test`，11 组离线 fixture（竞态空 targets / about 版本缺失 / 中文 UI bodyLen=201 / 阈值 50 边界等）固化白屏回归判定逻辑。真实 CDP 回归保留 live 模式，需 running dev + dsh web(3081)，不作为 CI 门禁（无此环境硬接必 flake）。
+- 上述 job 均 `needs: pre_job`，跳过标志由 skip-duplicate-actions 控制。
 
 ## 2. 发布前置闸门（`release.yml` 的 `verify-assets` job）
 
@@ -27,6 +28,7 @@
 ```
 node .github/scripts/verify-local-assets.mjs --self-test
 node .github/scripts/verify-local-assets.mjs --dir <产物目录>
+node .github/scripts/verify-dev-webview.mjs --self-test
 node --input-type=module -e "import { readReleaseIdentity } from './scripts/release-identity.mjs'; console.log(JSON.stringify(readReleaseIdentity(process.cwd()).versions))"
 ```
 ## 4. dev/prod WebviewSetup 形态差异（白屏回归契约）
