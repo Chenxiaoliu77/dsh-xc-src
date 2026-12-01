@@ -79,9 +79,6 @@ export function postMcpAuthorize(body: Types.PostApiTauriExtensionMcpAuthorizeBo
 }
 
 /** @method post */
-export function postMcpCopy(body: Types.PostApiTauriExtensionMcpCopyBody, options?: FetchOptions) {
-  return ofetch<Types.PostApiTauriExtensionMcpCopyResponse>('/api/tauri/extension/mcp/copy', { method: 'post', body, ...options })
-}
 
 /** @method get */
 export function getImportScan(options?: FetchOptions) {
@@ -94,9 +91,6 @@ export function postImportApply(body: Types.PostApiTauriExtensionImportApplyBody
 }
 
 /** @method get */
-export function getRoots(options?: FetchOptions) {
-  return ofetch<Types.GetApiTauriExtensionRootsResponse>('/api/tauri/extension/roots', { method: 'get', ...options })
-}
 
 /** @method post */
 export function postRoots(body: Types.PostApiTauriExtensionRootsBody, options?: FetchOptions) {
@@ -104,9 +98,6 @@ export function postRoots(body: Types.PostApiTauriExtensionRootsBody, options?: 
 }
 
 /** @method delete */
-export function deleteRoots(body: Types.DeleteApiTauriExtensionRootsBody, options?: FetchOptions) {
-  return ofetch<Types.DeleteApiTauriExtensionRootsResponse>('/api/tauri/extension/roots', { method: 'delete', body, ...options })
-}
 
 /** @method post */
 export function postHostRestart(options?: FetchOptions) {

@@ -1,6 +1,6 @@
 import type { NetworkInterfaceInfo } from 'node:os'
 import type { RemoteAuthPolicy, RemoteAuthScope, RemoteTunnelStatus } from '../types/index'
-import type { RemoteAccessAddress, RemoteAccessBody, RemoteAccessDocument, RemoteAccessParse, RemoteAccessStatus, RemoteAddressFamily, RemoteAddressScope } from './access.types'
+import type { RemoteAccessAddress, RemoteAccessBody, RemoteAccessDocument, RemoteAccessParse, RemoteAddressFamily, RemoteAddressScope } from './access.types'
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { networkInterfaces } from 'node:os'
@@ -229,29 +229,6 @@ export function pairingLinksOf(input: { code: string, host: string | undefined, 
 }
 
 /** 脱敏（S4 §6）：只保留开关、监听、认证开关/scope 与凭据存在性、地址清单、掩码链接与状态，绝不带 Token / 二维码 / 本机明细。 */
-export function redactStatus(status: RemoteAccessStatus): RemoteAccessStatus {
-  return {
-    version: status.version,
-    enabled: status.enabled,
-    state: status.state,
-    listening: status.listening,
-    listen: status.listen,
-    port: status.port,
-    auth: {
-      enabled: status.auth.enabled,
-      scope: status.auth.scope,
-      ...status.auth.hasToken === undefined ? {} : { hasToken: status.auth.hasToken },
-    },
-    addresses: status.addresses,
-    events: status.events,
-    ...status.recommended === undefined ? {} : { recommended: status.recommended },
-    ...status.maskLink === undefined ? {} : { maskLink: status.maskLink },
-    ...status.linkSource === undefined ? {} : { linkSource: status.linkSource },
-    ...status.tunnel === undefined ? {} : { tunnel: redactTunnel(status.tunnel) },
-    ...status.error === undefined ? {} : { error: status.error },
-    ...status.warnings === undefined ? {} : { warnings: status.warnings },
-  }
-}
 
 /** 隧道脱敏：保留配置与运行期状态，去掉凭据与只属于完整分支的链接/二维码。 */
 export function redactTunnel(status: RemoteTunnelStatus): RemoteTunnelStatus {

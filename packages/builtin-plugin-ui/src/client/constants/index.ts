@@ -1,7 +1,6 @@
 import { PLUGIN_ID } from '../../shared/constants'
 
 export const SETTINGS_REGISTRANT = PLUGIN_ID
-export const SETTINGS_SHELL_SEAT_ID = PLUGIN_ID
 
 export const SETTINGS_SHELL_OVERLAY_SLOT = 'shell.overlay'
 export const SETTINGS_SIDEBAR_SLOT = 'sidebar.settings'
@@ -15,7 +14,6 @@ export const SETTINGS_SIDEBAR_ID = 'dsh-tauri-ui-settings'
 
 export const STYLES_EFFECT = `${PLUGIN_ID}: styles`
 export const LOCALE_EFFECT = `${PLUGIN_ID}: locale`
-export const SEAT_EFFECT = `${PLUGIN_ID}: shell.overlay seat`
 export const SECTIONS_EFFECT = `${PLUGIN_ID}: settings sections projection`
 export const SETTINGS_EFFECT = `${PLUGIN_ID}: settings panel`
 export const OBSTRUCTIONS_EFFECT = `${PLUGIN_ID}: settings obstructions`
@@ -25,7 +23,6 @@ export const CONTEXT_MENU_EFFECT = `${PLUGIN_ID}: context menu`
 export const TURN_NAVIGATION_LABEL_ZH = '轮次导航'
 export const TURN_NAVIGATION_LABEL_EN = 'Turn navigation'
 export const TURN_NAVIGATION_SELECTOR = `:is(nav[aria-label="${TURN_NAVIGATION_LABEL_ZH}"], nav[aria-label="${TURN_NAVIGATION_LABEL_EN}"])`
-export const TURN_NAVIGATION_SLOT_SELECTOR = `div:has(> ${TURN_NAVIGATION_SELECTOR})`
 
 export const SETTINGS_TRIGGER_PRIORITY = -1
 

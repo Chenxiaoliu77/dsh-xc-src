@@ -1,0 +1,90 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.ts",
+        "scripts/*.mjs",
+        ".github/scripts/*.mjs"
+      ],
+      "project": [
+        "scripts/**/*.ts",
+        "scripts/**/*.mjs",
+        "config/**/*.ts"
+      ]
+    },
+    "apps/desktop": {
+      "entry": [
+        "src/main.tsx",
+        "src-tauri/src/service/profile/carrier.mjs"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "config/**/*.ts"
+      ]
+    },
+    "packages/builtin-plugin-archive": {
+      "entry": [
+        "src/client/index.ts",
+        "src/host/index.ts",
+        "src/host/server/index.ts"
+      ]
+    },
+    "packages/builtin-plugin-extension": {
+      "entry": [
+        "src/client/index.ts",
+        "src/host/index.ts",
+        "src/host/server/index.ts"
+      ]
+    },
+    "packages/builtin-plugin-model": {
+      "entry": [
+        "src/client/index.ts",
+        "src/host/index.ts",
+        "src/host/server/index.ts"
+      ]
+    },
+    "packages/builtin-plugin-remote": {
+      "entry": [
+        "src/client/index.ts",
+        "src/host/index.ts",
+        "src/host/server/index.ts"
+      ]
+    },
+    "packages/builtin-plugin-notification": {
+      "entry": [
+        "src/client/index.ts",
+        "src/host/index.ts",
+        "src/host/server/index.ts"
+      ]
+    },
+    "packages/builtin-plugin-tauri": {
+      "entry": [
+        "src/client/index.ts",
+        "src/host/index.ts",
+        "src/host/server/index.ts"
+      ]
+    },
+    "packages/builtin-plugin-ui": {
+      "entry": [
+        "src/client/index.ts",
+        "src/host/index.ts",
+        "src/index.ts"
+      ]
+    },
+    "packages/builtin-plugin-config": {
+      "entry": [
+        "src/index.ts"
+      ]
+    }
+  },
+  "ignore": [
+    "crates/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/dist/**"
+  ],
+  "ignoreDependencies": [
+    "@types/node"
+  ]
+}

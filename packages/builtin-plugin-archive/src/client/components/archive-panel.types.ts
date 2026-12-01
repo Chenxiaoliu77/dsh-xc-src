@@ -22,13 +22,6 @@ export interface ArchivePanelProps {
   workspacesRuntime: WorkspacesRuntimeLike
 }
 
-export interface ArchiveWorkspaceDialogProps {
-  workspaceTitle: string
-  sessionIds: readonly string[]
-  onClose: () => void
-  onConfirm: () => void
-}
-
 export type DeleteConfirm
   = | null
     | { kind: 'single', sessionId: string }

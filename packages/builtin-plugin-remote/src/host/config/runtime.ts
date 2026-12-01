@@ -105,10 +105,6 @@ export function stateDocumentPath(): string {
   return statePath === '' ? join(stateDir(), STATE_DOCUMENT) : statePath
 }
 
-export function setKnownHostsPath(path: string): void {
-  knownHostsPath = path
-}
-
 export function knownHostsFilePath(): string {
   return knownHostsPath === '' ? join(stateDir(), KNOWN_HOSTS_DOCUMENT) : knownHostsPath
 }
@@ -179,9 +175,6 @@ export function migrateLegacyState(): string | undefined {
 }
 
 /** 迁移失败原因（面板经 `GET /settings` 展示的那一条告警）；成功或无需迁移时为 undefined。 */
-export function migrationWarningOf(): string | undefined {
-  return migrationWarning
-}
 
 export function setMigrationWarning(warning: string | undefined): void {
   migrationWarning = warning
@@ -202,10 +195,6 @@ export function sshDirPath(): string {
 
 export function homeDirPath(): string {
   return homeDir
-}
-
-export function setEventCapacity(capacity: number): void {
-  eventCapacity = capacity
 }
 
 export function eventRingCapacity(): number {

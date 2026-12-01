@@ -38,8 +38,6 @@ export function assertSupportedDshVersion(version: string): void {
     throw new Error(`REMOTE_DSH_VERSION_UNSUPPORTED: DSH ${version || '(unknown)'} 不受支持，最低版本 ${MINIMUM_DSH_VERSION}；请先升级远端内核`)
 }
 
-export const OFFICIAL_INSTALL_REPO = 'https://github.com/deepseek-ai/deepseek-harness.git'
-
 export const OFFICIAL_PKG_REPO = 'Chenxiaoliu77/dsh-xc-kernel'
 
 /**

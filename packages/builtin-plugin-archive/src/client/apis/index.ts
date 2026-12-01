@@ -29,9 +29,6 @@ export function postSessionArchiveClear(options?: FetchOptions) {
 }
 
 /** @method delete */
-export function deleteSessionArchiveClear(options?: FetchOptions) {
-  return ofetch<Types.DeleteApiTauriArchiveSessionArchiveClearResponse>('/api/tauri/archive/session/archive/clear', { method: 'delete', ...options })
-}
 
 /** @method post */
 export function postSessionWorkspaceArchive(body: Types.PostApiTauriArchiveSessionWorkspaceArchiveBody, options?: FetchOptions) {

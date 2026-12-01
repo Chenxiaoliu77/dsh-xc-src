@@ -51,7 +51,3 @@ export function tunnelBodyOf(draft: TunnelDraft): TunnelBody {
     ...hostname === '' ? {} : { hostname },
   }
 }
-
-export function maskAuthOf(link: string): string {
-  return link.replace(/([?&]auth=)[^&]*/, '$1••••••')
-}

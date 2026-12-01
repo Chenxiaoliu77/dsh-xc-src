@@ -5,11 +5,7 @@ import type {
   SessionSummary,
   WorkspaceId,
   WorkspaceSnapshot,
-  WorkspaceView,
 } from 'dsh-tauri/client'
-
-export type SessionSummaryLike = SessionSummary
-export type WorkspaceViewLike = WorkspaceView
 
 export type SessionListSnapshot = Omit<SessionListState, 'ids' | 'byId' | 'current'> & {
   ids: string[]

@@ -102,11 +102,6 @@ export interface McpActionResult {
   restartNeeded: boolean
 }
 
-export interface McpCheckResponse {
-  ok: boolean
-  detail: string
-}
-
 export interface McpImportScanResponse {
   servers: ImportedServerView[]
   existing: string[]
