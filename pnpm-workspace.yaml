@@ -78,6 +78,7 @@ minimumReleaseAgeExclude:
   - '@deepseek-ai/dsh-typert-protocol@0.2.2-rc.2'
   - '@deepseek-ai/dsh-typert-registry@0.2.2-rc.2'
   - '@deepseek-ai/dsh-user-approval@0.2.2-rc.2'
+  - '@deepseek-ai/dsh-util-code-language@0.2.2-rc.2'
   - '@deepseek-ai/dsh-util-crypto@0.2.2-rc.2'
   - '@deepseek-ai/dsh-util-time@0.2.2-rc.2'
   - '@deepseek-ai/dsh-util-values@0.2.2-rc.2'
@@ -196,6 +197,7 @@ catalogs:
     '@deepseek-ai/dsh-skill-filesystem': 0.2.2-rc.2
     '@deepseek-ai/dsh-tools': 0.2.2-rc.2
     '@deepseek-ai/dsh-user-approval': 0.2.2-rc.2
+    '@deepseek-ai/dsh-util-code-language': 0.2.2-rc.2
     '@deepseek-ai/dsh-util-values': 0.2.2-rc.2
     '@deepseek-ai/dsh-workspace': 0.2.2-rc.2
   lint:
@@ -260,15 +262,20 @@ catalogs:
     '@tauri-apps/api': ^2.12.3
     '@tauri-apps/cli': ^2.12.2
   testing:
+    '@shikijs/langs': 4.6.0
     '@testing-library/dom': ^10.4.0
     '@testing-library/react': ^16.3.0
     '@vitest/coverage-v8': ^4.1.11
     anser: 2.3.5
     diff: 9.0.0
+    immer: 10.1.1
     jsdom: ^26.1.0
     playwright: ^1.63.0
+    shiki: 4.6.0
+    simple-icons: 16.38.0
     vitest: ^4.1.11
     yaml: ^2.9.0
+    zustand: 4.4.7
   types:
     '@types/lodash-es': ^4.17.12
     '@types/node': ^22.10.0

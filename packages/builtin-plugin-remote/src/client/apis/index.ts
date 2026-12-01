@@ -79,8 +79,18 @@ export function getCoreVersions(options?: FetchOptions) {
 }
 
 /** @method post */
+export function postCoreActivate(body: Types.PostApiTauriRemoteCoreActivateBody, options?: FetchOptions) {
+  return ofetch<Types.PostApiTauriRemoteCoreActivateResponse>('/api/tauri/remote/core/activate', { method: 'post', body, ...options })
+}
+
+/** @method post */
 export function postCoreInstall(body: Types.PostApiTauriRemoteCoreInstallBody, options?: FetchOptions) {
   return ofetch<Types.PostApiTauriRemoteCoreInstallResponse>('/api/tauri/remote/core/install', { method: 'post', body, ...options })
+}
+
+/** @method post */
+export function postCoreRemove(body: Types.PostApiTauriRemoteCoreRemoveBody, options?: FetchOptions) {
+  return ofetch<Types.PostApiTauriRemoteCoreRemoveResponse>('/api/tauri/remote/core/remove', { method: 'post', body, ...options })
 }
 
 /** @method get */
