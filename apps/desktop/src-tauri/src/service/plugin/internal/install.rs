@@ -1,3 +1,6 @@
+//! 内部插件安装流水线：运行前置检查（`InternalPluginCheck`）、
+//! 准备与就绪校验、`ensure_inner` 主流程与安装收尾（`finish_internal_install`）。
+
 use super::*;
 
 pub(crate) struct InternalPluginCheck {

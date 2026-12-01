@@ -66,6 +66,22 @@ jobs:
           set -o pipefail
           node .github/scripts/check-test-split.mjs | tee -a "$GITHUB_STEP_SUMMARY"
 
+  file-split-guard:
+    name: split files stay split
+    needs: pre_job
+    if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify split files have not regrown
+        run: |
+          set -o pipefail
+          node .github/scripts/check-file-split.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
   version-consistency:
     name: Release version consistency
     needs: pre_job

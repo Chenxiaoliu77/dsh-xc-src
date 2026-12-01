@@ -1,3 +1,7 @@
+//! Harness 根进程的持有登记：进程启动守卫、PID 与 Windows 句柄成对存储、
+//! 持有者令牌交换（`acquire_core_transition`），以及持有者意外退出时的
+//! 通知与状态回落。
+
 use super::*;
 
 /// 当前持有的 Harness 根进程意外退出时通知前端的专用事件。

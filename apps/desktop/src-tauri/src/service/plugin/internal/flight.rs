@@ -1,3 +1,6 @@
+//! Ensure 飞行控制：并发去重的 ensure 入口、订阅等待（`subscribe_or_start`）、
+//! 飞行结果接收与取消（`cancel`），任务重入与阶段事件在此收口。
+
 use super::*;
 
 pub(crate) async fn ensure(app_handle: &AppHandle) -> Result<(), String> {

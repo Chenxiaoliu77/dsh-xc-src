@@ -1,3 +1,6 @@
+//! 诊断与链接修复：内部插件条目缺失分析、manifest 预设比对、
+//! 链接回读失败归因与内部链接物化（`materialize_internal_links`）。
+
 use super::*;
 
 pub(crate) fn unlinked_internal_entries(need: &[(String, String, PathBuf)]) -> Vec<String> {

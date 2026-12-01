@@ -1,3 +1,6 @@
+//! Ensure 协调支撑：全局协调锁、加载器状态修复（`repair_loader_state`）
+//! 与内部插件安装指纹（`ensure_fingerprint`）。
+
 use super::*;
 
 pub(crate) fn ensure_lock(profile: &str) -> std::sync::Arc<tokio::sync::Mutex<EnsureCoordinator>> {

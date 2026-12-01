@@ -1,3 +1,6 @@
+//! Windows 平台的持有者判定：解析进程命令行、识别 `cmd.exe /C node`
+//! 转发层并穿透到真实 node 进程，核对持有者与父进程归属。
+
 use super::*;
 
 /// 解析 `ps -axo pid=,command=` 的一行：返回 `(PID, 命令行)`。
