@@ -423,6 +423,13 @@ jobs:
         if: env.DSH_DESKTOP_SCOPE == 'true'
         run: cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml --features tauri/custom-protocol
 
+      # 形态裁决真值表是纯函数测试，不依赖 Electron/dev 环境；显式成 step 让它在
+      # PR 门禁日志里可见，并在桌面端 scope 命中但 Rust scope 未命中时也能兜住。
+      - name: Webview mode decision truth table
+        if: env.DSH_DESKTOP_SCOPE == 'true'
+        shell: bash
+        run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --locked webview_mode_tests
+
       # E2E 用的二进制先复制到 RUNNER_TEMP：并发跑的 rust_lane 里 cargo test 会重建
       # target/debug 下的同名产物，Windows 上被占用的 exe 还会让链接直接失败。
       - name: Stage E2E binary
