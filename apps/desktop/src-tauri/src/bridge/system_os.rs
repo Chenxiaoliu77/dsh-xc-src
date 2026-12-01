@@ -50,6 +50,14 @@ pub async fn get_runtime_info(
         let port = crate::service::workflow::instances::port(&app_handle);
         let mut info = config::runtime_info(&app_handle, port);
         info.dsh_version = core::active_version(&app_handle).or(info.dsh_version);
+        if cfg!(debug_assertions)
+            && !cfg!(feature = "dsh-shell-dev")
+            && app_handle.config().build.dev_url.is_some()
+        {
+            if let Ok(url) = crate::service::workflow::auth::launch_url(port) {
+                info.service_url = url;
+            }
+        }
         Ok(info)
     })
     .await

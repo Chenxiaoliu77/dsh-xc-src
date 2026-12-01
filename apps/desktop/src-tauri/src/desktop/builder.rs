@@ -879,13 +879,20 @@ pub fn build_main_window(
 
     let _geometry_restore = tauri_plugin_window_state::GeometryRestoreGuard::begin();
 
-    let _host_paths =
-        tauri_runtime_electron::WebviewSetup::new(MAIN_WINDOW_LABEL)
+    let dev_webview_tag_mode =
+        cfg!(debug_assertions) && !cfg!(feature = "dsh-shell-dev") && app.config().build.dev_url.is_some();
+    let _host_paths = {
+        let setup = tauri_runtime_electron::WebviewSetup::new(MAIN_WINDOW_LABEL)
             .authenticated_web_host_session_key(
                 crate::desktop::session_key::window_authenticated_session_key(app, MAIN_WINDOW_LABEL),
-            )
-            .browser_host()
-            .preload_script(include_str!("preload.js.inc"));
+            );
+        let setup = if dev_webview_tag_mode {
+            setup
+        } else {
+            setup.browser_host()
+        };
+        setup.preload_script(include_str!("preload.js.inc"))
+    };
 
     let setting = crate::config::get_store_dat_setting(app);
     let mut webview_builder =

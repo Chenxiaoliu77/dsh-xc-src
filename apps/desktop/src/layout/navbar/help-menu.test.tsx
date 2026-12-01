@@ -40,9 +40,9 @@ vi.mock('@/layout/remote/switcher', () => ({ RemoteSwitcher: () => null }))
 vi.mock('@/layout/remote/share', () => ({ RemoteShare: () => null }))
 
 const HELP_DESTINATIONS = [
-  ['documentation', 'https://dshtauri.mintlify.site'],
-  ['desktop-feedback', 'https://github.com/dsh-tauri/deepseek-harness-desktop/issues'],
-  ['harness-feedback', 'https://trtgsjkv6r.feishu.cn/share/base/form/shrcnlCoGElW7MQznGy9r3YYXcg?hide_uid=1&hide_device_info=1&hide_harness_version=1'],
+  ['documentation', 'https://github.com/Chenxiaoliu77/dsh-xc-src#readme'],
+  ['desktop-feedback', 'https://github.com/Chenxiaoliu77/dsh-xc-src/issues'],
+  ['harness-feedback', 'https://github.com/Chenxiaoliu77/dsh-xc-src/issues'],
 ] as const
 
 async function selectHelpLink(id: string) {

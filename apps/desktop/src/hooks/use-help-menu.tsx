@@ -13,9 +13,9 @@ import { toast } from '@/utils/toast'
 
 /** 帮助菜单里的外部链接。 */
 export const HELP_LINKS = {
-  'documentation': 'https://dshtauri.mintlify.site',
-  'desktop-feedback': 'https://github.com/dsh-tauri/deepseek-harness-desktop/issues',
-  'harness-feedback': 'https://trtgsjkv6r.feishu.cn/share/base/form/shrcnlCoGElW7MQznGy9r3YYXcg?hide_uid=1&hide_device_info=1&hide_harness_version=1',
+  'documentation': 'https://github.com/Chenxiaoliu77/dsh-xc-src#readme',
+  'desktop-feedback': 'https://github.com/Chenxiaoliu77/dsh-xc-src/issues',
+  'harness-feedback': 'https://github.com/Chenxiaoliu77/dsh-xc-src/issues',
 }
 
 export type HelpAction = 'toggle-devtools' | 'task-manager' | 'keyboard-shortcuts' | 'copy-run-logs' | 'check-update' | 'about' | keyof typeof HELP_LINKS

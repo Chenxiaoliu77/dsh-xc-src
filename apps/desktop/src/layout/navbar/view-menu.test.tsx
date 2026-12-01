@@ -455,9 +455,9 @@ describe('native View menu recipients', () => {
 
 describe('native Help menu links', () => {
   it.each([
-    ['desktop-documentation', 'https://dshtauri.mintlify.site'],
-    ['desktop-feedback', 'https://github.com/dsh-tauri/deepseek-harness-desktop/issues'],
-    ['desktop-harness-feedback', 'https://trtgsjkv6r.feishu.cn/share/base/form/shrcnlCoGElW7MQznGy9r3YYXcg?hide_uid=1&hide_device_info=1&hide_harness_version=1'],
+    ['desktop-documentation', 'https://github.com/Chenxiaoliu77/dsh-xc-src#readme'],
+    ['desktop-feedback', 'https://github.com/Chenxiaoliu77/dsh-xc-src/issues'],
+    ['desktop-harness-feedback', 'https://github.com/Chenxiaoliu77/dsh-xc-src/issues'],
   ])('opens the expected destination for %s', async (action, url) => {
     render(<Navbar onRemoteChange={vi.fn()} />)
     await waitFor(() => expect([...listeners.values()].filter(listener => listener.event === 'macos-menu-action')).toHaveLength(1))
