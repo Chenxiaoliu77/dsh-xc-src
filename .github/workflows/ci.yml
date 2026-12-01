@@ -221,6 +221,11 @@ jobs:
       - name: Native unit test
         run: pnpm run test:native
 
+      # dev 白屏回归的两个历史坑（guest target 竞态、中文 UI bodyLen 阈值）
+      # 用离线 fixture 固化成 PR 门禁；真实 CDP 回归仍需 running dev + dsh web。
+      - name: Dev webview probe self-test
+        run: node .github/scripts/verify-dev-webview.mjs --self-test
+
   unit:
     name: Unit Tests (vitest)
     needs: [pre_job, changes]

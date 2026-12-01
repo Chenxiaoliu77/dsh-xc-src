@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import process from 'node:process'
 
-const USAGE = 'Usage: DSH_CDP_PORT=9333 DSH_CDP_HOST_PATTERN=localhost:1420 DSH_CDP_GUEST_PATTERN=127.0.0.1:3081 node .github/scripts/verify-dev-webview.mjs\nRequires a running dev desktop with --remote-debugging-port=<PORT>.\nOptional: DSH_CDP_TIMEOUT_MS=90000 DSH_CDP_SCREENSHOT=/path/shot.png'
+const USAGE = 'Usage: node .github/scripts/verify-dev-webview.mjs [--self-test|--help]\nLive mode (env): DSH_CDP_PORT=9333 DSH_CDP_HOST_PATTERN=localhost:1420 DSH_CDP_GUEST_PATTERN=127.0.0.1:3081\nRequires a running dev desktop with --remote-debugging-port=<PORT> and dsh web on 3081.\nOptional: DSH_CDP_TIMEOUT_MS=90000 DSH_CDP_SCREENSHOT=/path/shot.png\n--self-test runs offline fixture assertions of the target/about/guest decisions.'
 
 if (process.argv.includes('--help')) {
   console.log(USAGE)
@@ -16,6 +16,55 @@ const HOST_PATTERN = process.env.DSH_CDP_HOST_PATTERN || 'localhost:1420'
 const GUEST_PATTERN = process.env.DSH_CDP_GUEST_PATTERN || '127.0.0.1:3081'
 const TIMEOUT_MS = Number(process.env.DSH_CDP_TIMEOUT_MS || 90000)
 const SHOT = process.env.DSH_CDP_SCREENSHOT || ''
+
+export function findTargets(targets, hostPattern, guestPattern) {
+  return {
+    host: targets.find(t => t.type === 'page' && t.url.includes(hostPattern)) || null,
+    guest: targets.find(t => t.type === 'webview' && t.url.includes(guestPattern)) || null,
+  }
+}
+
+export function isAboutValid(about) {
+  return !!(about && about.ok === true && about.version && about.version !== '-' && about.repo && String(about.repo).includes('github.com'))
+}
+
+export function isGuestRendered(info) {
+  return !!(info && info.bodyLen > 50 && info.rootKids > 0 && info.hasBoot)
+}
+
+function runSelfTest() {
+  const cases = []
+  const check = (name, actual, expected) => {
+    cases.push({ name, pass: JSON.stringify(actual) === JSON.stringify(expected) })
+  }
+  const sample = [
+    { type: 'page', url: 'http://localhost:1420/' },
+    { type: 'webview', url: 'http://127.0.0.1:3081/?token=x' },
+  ]
+  check('targets: host and guest', findTargets(sample, 'localhost:1420', '127.0.0.1:3081'), { host: sample[0], guest: sample[1] })
+  check('targets: guest missing', findTargets([sample[0]], 'localhost:1420', '127.0.0.1:3081').guest, null)
+  check('targets: race empty', findTargets([], 'localhost:1420', '127.0.0.1:3081').host, null)
+  check('about: valid', isAboutValid({ ok: true, version: '0.34.1', repo: 'https://github.com/Chenxiaoliu77/dsh-xc-src' }), true)
+  check('about: dash version', isAboutValid({ ok: true, version: '-', repo: 'https://github.com/x' }), false)
+  check('about: missing repo', isAboutValid({ ok: true, version: '0.34.1', repo: '' }), false)
+  check('about: invoke failed', isAboutValid({ ok: false }), false)
+  check('guest: chinese UI 201 chars', isGuestRendered({ bodyLen: 201, rootKids: 1, hasBoot: true }), true)
+  check('guest: empty shell', isGuestRendered({ bodyLen: 0, rootKids: 0, hasBoot: true }), false)
+  check('guest: boot missing', isGuestRendered({ bodyLen: 201, rootKids: 1, hasBoot: false }), false)
+  check('guest: at threshold', isGuestRendered({ bodyLen: 50, rootKids: 1, hasBoot: true }), false)
+  const failed = cases.filter(c => !c.pass)
+  for (const c of cases) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}`)
+  if (failed.length) {
+    console.error(`CDP_SELFTEST=FAIL ${failed.length}/${cases.length}`)
+    process.exit(1)
+  }
+  console.log(`CDP_SELFTEST=PASS ${cases.length}/${cases.length}`)
+}
+
+if (process.argv.includes('--self-test')) {
+  runSelfTest()
+  process.exit(0)
+}
 
 function fail(msg) {
   console.error(`WEBVIEW_REGRESSION=FAIL ${msg}`)
@@ -86,8 +135,9 @@ while (Date.now() < targetDeadline) {
   catch (error) {
     fail(`cannot reach CDP on port ${PORT}: ${error.message}`)
   }
-  host = targets.find(t => t.type === 'page' && t.url.includes(HOST_PATTERN)) || host
-  guest = targets.find(t => t.type === 'webview' && t.url.includes(GUEST_PATTERN)) || guest
+  const found = findTargets(targets, HOST_PATTERN, GUEST_PATTERN)
+  host = found.host || host
+  guest = found.guest || guest
   if (host && guest)
     break
   await sleep(2000)
@@ -107,25 +157,21 @@ catch (error) {
 }
 h.ws.close()
 console.log(`ABOUT=${JSON.stringify(about)}`)
-if (!about || about.ok !== true)
-  fail('get_desktop_about did not resolve')
-if (!about.version || about.version === '-')
-  fail('about version missing')
-if (!about.repo || !String(about.repo).includes('github.com'))
-  fail('about repo missing')
+if (!isAboutValid(about))
+  fail('get_desktop_about invalid (version or repo missing)')
 
 const g = await connect(guest.webSocketDebuggerUrl)
 let info = null
 const deadline = Date.now() + TIMEOUT_MS
 while (Date.now() < deadline) {
   info = await evalJs(g, '(function(){const root=document.querySelector(\'#root\');return {ready:document.readyState,bodyLen:document.body?document.body.innerText.length:0,rootKids:root?root.children.length:0,hasBoot:!!window.__DSH_BOOT__}})()')
-  if (info && info.bodyLen > 50 && info.rootKids > 0 && info.hasBoot)
+  if (isGuestRendered(info))
     break
   await sleep(2000)
 }
 g.ws.close()
 console.log(`GUEST=${JSON.stringify(info)}`)
-if (!info || info.bodyLen <= 50 || info.rootKids <= 0 || !info.hasBoot)
+if (!isGuestRendered(info))
   fail('guest webview did not render harness')
 
 if (SHOT) {
