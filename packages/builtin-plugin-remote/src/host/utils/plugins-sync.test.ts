@@ -20,7 +20,8 @@ const TREE: BundledPluginsTree = { root: '/unused', pluginNames: ['plugin-alpha'
 
 const SHELL_AVAILABLE = spawnSync('sh', ['-c', 'command -v tar >/dev/null 2>&1 && command -v kill >/dev/null 2>&1']).status === 0
 const PKILL_AVAILABLE = spawnSync('pkill', ['-f', 'dsh-plugins-sync-probe-absent']).status === 1
-const PS_ARGS_AVAILABLE = spawnSync('sh', ['-c', 'ps -p $$ -o args= >/dev/null 2>&1']).status === 0
+const PS_ARGS_AVAILABLE = spawnSync('sh', ['-c', 'ps -p $ -o args= >/dev/null 2>&1']).status === 0
+const POSIX_PROCESS_CONTROL = process.platform !== 'win32'
 
 const NODE_STUB = `#!/bin/sh
 # An inline script (-e) runs and exits right away, like the real runtime does.
@@ -251,7 +252,7 @@ describe.skipIf(!SHELL_AVAILABLE)('plugins-sync 远端换树脚本', () => {
     expect(markerOf(sandbox)).toEqual(MARKER)
   })
 
-  it('同步先停掉 pidfile 记录的旧实例', async () => {
+  it.skipIf(!POSIX_PROCESS_CONTROL)('同步先停掉 pidfile 记录的旧实例', async () => {
     const sandbox = createSandbox()
     startInstance(sandbox)
     const { pid } = await waitForInstance(sandbox)
@@ -288,7 +289,7 @@ describe.skipIf(!SHELL_AVAILABLE)('plugins-sync 远端换树脚本', () => {
     expect(second.stdout).toContain('PLUGINS_SYNCED')
   })
 
-  it('删旧树之前旧实例必须已经停掉', async () => {
+  it.skipIf(!POSIX_PROCESS_CONTROL)('删旧树之前旧实例必须已经停掉', async () => {
     const sandbox = createSandbox()
     startInstance(sandbox)
     const { pidFile, pid } = await waitForInstance(sandbox)

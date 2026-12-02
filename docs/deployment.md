@@ -60,3 +60,12 @@ Windows 安装包用 `tauri build --bundles nsis`；`--bundles all` 在本机因
 
 端点验证口径：`releases.atom` 200、kernel latest 302 到 `dsh-0.2.3-alpha.2`、setup 302 到 CDN。
 任何更新源改动都必须同步 `docs/ARCHITECTURE.md` 与 `CHANGELOG.md`，并跑端到端端点检查。
+
+### 5.1 kernel release 归档统一
+
+`dsh-xc-kernel` 的 release 归档口径：
+
+- 内核 tag（`dsh-<版本>-<run>`）一律以正式 release 发布（`prerelease=false`），保证 `releases/latest` 端点始终指向最新可用内核；alpha/rc 属内核测试节奏，不做 prerelease 标记。
+- 若将历史 tag 改为 `prerelease=true`，当全部 release 均为 prerelease 时 `latest` 端点会 404，更新兜底链（`service/update/meta.rs` 的 atom → latest 降级路径）随之断裂——禁止。
+- 桌面端固定 tag 下载（`logs.utils.ts` 的 `releases/download/<tag>`）与 latest 端点并存：前者锚定已验证版本，后者服务新装机拉取最新内核，两者不可混用。
+- 归档操作后必须复验三端点：`releases.atom` 200、kernel latest 302、setup 302。

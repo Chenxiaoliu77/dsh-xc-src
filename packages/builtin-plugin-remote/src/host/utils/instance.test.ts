@@ -9,6 +9,7 @@ import { remotePidfile } from '../config/constants'
 import { assertListenerProfile, parseListenerSnapshot, profileOfArgv, readListenerProfile, remoteInstanceStopCommand } from './instance'
 
 const SHELL_AVAILABLE = spawnSync('sh', ['-c', 'command -v curl >/dev/null 2>&1 && command -v kill >/dev/null 2>&1']).status === 0
+const POSIX_PROCESS_CONTROL = process.platform !== 'win32'
 const LISTENER_PORT = 41987
 
 function sessionOfResult(result: RemoteExecResult): RemoteSession {
@@ -69,7 +70,7 @@ describe('远端实例身份', () => {
 })
 
 describe.skipIf(!SHELL_AVAILABLE)('停远端实例', () => {
-  it('端口上还有别的进程在应答时停实例必须失败', async () => {
+  it.skipIf(!POSIX_PROCESS_CONTROL)('端口上还有别的进程在应答时停实例必须失败', async () => {
     const home = mkdtempSync(join(tmpdir(), 'dsh-instance-stop-'))
     const port = 41988
     const server = spawn(process.execPath, ['-e', `require('http').createServer((_, res) => res.end('ok')).listen(${port}, '127.0.0.1')`], { stdio: 'ignore' })
@@ -94,7 +95,7 @@ describe.skipIf(!SHELL_AVAILABLE)('停远端实例', () => {
     expect(remotePidfile(41989)).toBe('.dsh/.dsh-remote-41989.pid')
   })
 
-  it('停实例时先核对进程身份，命令行对不上的进程不动手', async () => {
+  it.skipIf(!POSIX_PROCESS_CONTROL)('停实例时先核对进程身份，命令行对不上的进程不动手', async () => {
     const home = mkdtempSync(join(tmpdir(), 'dsh-instance-stop-'))
     mkdirSync(join(home, '.dsh'), { recursive: true })
     const unrelated = spawn('sh', ['-c', 'sleep 30'], { stdio: 'ignore' })
