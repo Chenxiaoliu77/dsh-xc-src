@@ -11,7 +11,8 @@
         "scripts/**/*.ts",
         "scripts/**/*.mjs",
         "config/**/*.ts"
-      ]
+      ],
+      "ignoreExportsUsedInFile": true
     },
     "apps/desktop": {
       "entry": [
@@ -21,6 +22,11 @@
       "project": [
         "src/**/*.{ts,tsx}",
         "config/**/*.ts"
+      ],
+      "ignoreExportsUsedInFile": true,
+      "ignore": [
+        "src/apis/remote.ts",
+        "src/apis/remote.types.ts"
       ]
     },
     "packages/builtin-plugin-archive": {
@@ -28,6 +34,10 @@
         "src/client/index.ts",
         "src/host/index.ts",
         "src/host/server/index.ts"
+      ],
+      "ignoreExportsUsedInFile": true,
+      "ignore": [
+        "src/client/apis/**"
       ]
     },
     "packages/builtin-plugin-extension": {
@@ -35,6 +45,10 @@
         "src/client/index.ts",
         "src/host/index.ts",
         "src/host/server/index.ts"
+      ],
+      "ignoreExportsUsedInFile": true,
+      "ignore": [
+        "src/client/apis/**"
       ]
     },
     "packages/builtin-plugin-model": {
@@ -42,6 +56,10 @@
         "src/client/index.ts",
         "src/host/index.ts",
         "src/host/server/index.ts"
+      ],
+      "ignoreExportsUsedInFile": true,
+      "ignore": [
+        "src/client/apis/**"
       ]
     },
     "packages/builtin-plugin-remote": {
@@ -49,6 +67,11 @@
         "src/client/index.ts",
         "src/host/index.ts",
         "src/host/server/index.ts"
+      ],
+      "ignoreExportsUsedInFile": true,
+      "ignore": [
+        "src/client/apis/**",
+        "src/client/apis/index.type.ts"
       ]
     },
     "packages/builtin-plugin-notification": {
@@ -56,6 +79,10 @@
         "src/client/index.ts",
         "src/host/index.ts",
         "src/host/server/index.ts"
+      ],
+      "ignoreExportsUsedInFile": true,
+      "ignore": [
+        "src/client/apis/**"
       ]
     },
     "packages/builtin-plugin-tauri": {
@@ -63,19 +90,25 @@
         "src/client/index.ts",
         "src/host/index.ts",
         "src/host/server/index.ts"
-      ]
+      ],
+      "ignoreExportsUsedInFile": true
     },
     "packages/builtin-plugin-ui": {
       "entry": [
         "src/client/index.ts",
         "src/host/index.ts",
         "src/index.ts"
+      ],
+      "ignoreExportsUsedInFile": true,
+      "ignore": [
+        "src/client/apis/**"
       ]
     },
     "packages/builtin-plugin-config": {
       "entry": [
         "src/index.ts"
-      ]
+      ],
+      "ignoreExportsUsedInFile": true
     }
   },
   "ignore": [

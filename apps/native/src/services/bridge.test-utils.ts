@@ -20,7 +20,7 @@ export function jsonResponse(value: unknown, status = 200): Response {
   return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
-export interface DeferredRequest {
+interface DeferredRequest {
   url: string
   signal: AbortSignal
   resolve: (response: Response) => void

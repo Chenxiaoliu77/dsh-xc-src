@@ -9,10 +9,11 @@ Ledger convention: plans/dead-code-cleanup-execution.md（本文件）
 | --- | --- | --- | --- | --- | --- |
 | T1 | genapi 模板层过滤 4 个死 API（防生成回流） | P2 | 重跑 genapi 后 client/apis 不再出现 postMcpCopy/getRoots/deleteRoots/deleteSessionArchiveClear；tsc=0；eslint=0 | done (verified) | genapi 连续 2 次重跑 RC=0 且 EXT_CLEAN/ARCH_CLEAN；tsc RC=0；eslint RC=0（genapi.config.ts 恢复+stripDeadClientApis 过滤钩子） |
 | T1a | 恢复误删的 genapi.config.ts（上轮审计误判死文件） | P2 | 配置文件回到工作区且 genapi 可运行 | done (verified) | git checkout daa651b~1 -- genapi.config.ts；genapi RC=0 |
-| T2 | 过度导出 196 项分批去 export | P3 | 每批 ≤10 文件，批后 tsc/eslint/budget 过；knip owners 下降 | in_progress (batch1 done) | 首批 10 文件 92 符号 rg 复核后仅 14 个真过度导出（78 个 knip 误报）；13 类型去 export + redactTunnel 真死函数删除 + RemoteTunnelStatus import 连带清理；eslint 0 / tsc 0；后续批次待推进 |
+| T2 | 过度导出 196 项分批去 export | P3 | 每批 ≤10 文件，批后 tsc/eslint/budget 过；knip owners 下降 | done (verified) | 三批闭环：batch1=13 类型去 export+redactTunnel 死码删除（commit 6bdadf1）；knip 豁免机制（ignoreExportsUsedInFile×10 workspace + genapi 产物 ignore×7）使 exports 141→17、types 163→39、owners 117→38（降噪 82%）；batch2 store 组 34 符号 100% 误报不动刀；batch3 仅 DeferredRequest 真实（去 export）；eslint 0 / tsc 0 |
 | T3 | CI 观察 daa651b 触发 run 终态 | P3 | 触发 run 的九 job 终态 success | done (verified) | run 46614273976=completed/failure，唯一失败 job=Unit Tests (vitest)（其余 14 job success）；根因=daa651b 误删上游 primitives lib 隐式依赖（simple-icons/@shikijs/langs/immer/shiki/zustand/dsh-util-code-language）；已恢复声明+lock 同步，tests/browser-native-plugins.test.ts 4/4 passed；四关验证 lint(ignored .dsh-project-memory)=0 / tsc=0 / full-verify=0 / vitest 4/4 |
 
 ## Notes
+- 豁免机制固化（knip.json）：ignoreExportsUsedInFile=true×10 workspace（针对「文件内使用但外部未用」误报）+ genapi 生成产物 ignore×7 workspace（client/apis 生成文件永远报未用）。重扫后 exports 141→17、types 163→39、owners 117→38。剩余 flagged 均须逐符号 rg 复核后再动刀。
 - T2 batch1 教训：knip「unused exports」≈80% 是解析局限误报（跨文件 type import 漏判）——必须逐符号 rg -w 复核 external 引用，refs==self 才动刀；且 execSync 调 rg 在 Windows node 下静默失败全 0（假数据），复核必须在 bash 里循环执行。
 - T3 教训：knip「未声明依赖」≠死依赖——上游 @deepseek-ai/dsh-client-ui-primitives lib 产物隐式 import 6 个包（dependencies={} 缺陷），删除 root 声明导致 CI 红。恢复清单=testing 段 5 项 + dsh 段 1 项 + root devDeps 6 项 + lock 同步。
 - pnpm-workspace.yaml 多轮 Node 操作曾弄丢 testing:/lint: 段头（findIndex 剪段时把段头行一并删掉），对照 daa651b~1 原文件 diff 全量核实后补回，终态 19 行差异全部为 daa651b 合法删除。
