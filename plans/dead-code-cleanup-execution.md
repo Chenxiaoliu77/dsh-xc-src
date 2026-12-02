@@ -29,3 +29,8 @@ Ledger convention: plans/dead-code-cleanup-execution.md（本文件）
 - unlisted=5 全保留：expo-updates（app.config.js/app.json 引用）、original-fs（electron 测试）、@earendil-works/pi-ai（types/pi-ai.d.ts 声明）、@deepseek-ai/dsh（carrier.mjs）、tw-animate-css（apps/native/src/global.css @import，rg 实证）。
 - root devDeps=17 逐一 rg 实证：tw-animate-css/@tailwindcss/vite（vite.config.ts）活；semver（core-version.ts/version.ts/plugins-sync.ts import）活；ssh2（transport.ssh.ts import）活；react-test-renderer + @types（apps/native 四个 test 文件 import）活；@modelcontextprotocol/client（extension mcp-auth.ts import）活；simple-icons/@shikijs/langs/shiki/immer/zustand/@deepseek-ai/dsh-util-code-language 为上游 @deepseek-ai/dsh-client-ui-primitives lib 隐式 import（CI 红灯已证）；diff/h3/pathe/publint/@types/semver/@types/ssh2 源码或构建链消费；dsh-* 系列为宿主侧锁版本。
 - 结论：无新增可删依赖；knip 依赖维度豁免口径以本节为 SSOT。
+
+## 专项转常态化（done verified）
+
+- 死代码清理专项于 b708346 收口：四阶段执行链 rev2→c53d338→6bdadf1→2f6083b→1a165c1→b708346，全量验证四关绿。
+- 常态化口径：后续不再开专项批次；新 flagged 由 knip 豁免配置（ignoreExportsUsedInFile + genapi ignore）+ rg 词边界复核双闸门在常规 CI 观察中顺带复核；动刀前必须逐符号 rg 实证（历史误报率 85-100% 的三类场景见 dead-code-audit-rev3.md）。
