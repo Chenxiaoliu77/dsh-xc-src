@@ -20,3 +20,12 @@ Ledger convention: plans/dead-code-cleanup-execution.md（本文件）
 - daa651b 曾把 genapi.config.ts 误判为死文件删除（knip 看不见 CLI 约定式加载）；本轮恢复并加过滤钩子。
 - 回流机制实锤：genapi input=host/server/index.ts（4 端点为活服务端路由）→ 无过滤时重跑必刷回。过滤=outputs 后处理剔除 4 函数（字符串 indexOf+块裁剪，避开 Node 26 正则 u+反斜杠解析 quirk）。
 - remote.ts/index.type.ts 的 activate/remove 新增为 P2-2/P2-3 路由的合法生成补齐，保留。
+
+## T4 依赖维度评估（done verified）
+
+- knip-after2 清单：files 2 / deps 8 / devDeps 37 / unlisted 5 / binaries 7（bin:nr 为 pnpm 约定式脚本，CLI 假阳性）。
+- files=2 全保留：restart.types.ts（DesktopBridge 全局类型增强，rev3 NOT dead）、genapi.config.ts（genapi CLI 约定式入口）。
+- deps=8（bundle package.json）：build-plugins.ts 以 JSON 方式读取，非 import 假阳性，保留。
+- unlisted=5 全保留：expo-updates（app.config.js/app.json 引用）、original-fs（electron 测试）、@earendil-works/pi-ai（types/pi-ai.d.ts 声明）、@deepseek-ai/dsh（carrier.mjs）、tw-animate-css（apps/native/src/global.css @import，rg 实证）。
+- root devDeps=17 逐一 rg 实证：tw-animate-css/@tailwindcss/vite（vite.config.ts）活；semver（core-version.ts/version.ts/plugins-sync.ts import）活；ssh2（transport.ssh.ts import）活；react-test-renderer + @types（apps/native 四个 test 文件 import）活；@modelcontextprotocol/client（extension mcp-auth.ts import）活；simple-icons/@shikijs/langs/shiki/immer/zustand/@deepseek-ai/dsh-util-code-language 为上游 @deepseek-ai/dsh-client-ui-primitives lib 隐式 import（CI 红灯已证）；diff/h3/pathe/publint/@types/semver/@types/ssh2 源码或构建链消费；dsh-* 系列为宿主侧锁版本。
+- 结论：无新增可删依赖；knip 依赖维度豁免口径以本节为 SSOT。
