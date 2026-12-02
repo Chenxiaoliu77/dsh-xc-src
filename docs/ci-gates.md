@@ -51,3 +51,12 @@ node --input-type=module -e "import { readReleaseIdentity } from './scripts/rele
 - 禁止源码反查型测试（见 `docs/specs/testing.md` D1）；改形态必须更新真值表而非改断言。
 
 **回归验证**：dev 版起后用 CDP 取 guest target + 宿主帧 `get_desktop_about`，断言 version=0.34.1、repo 指向自有仓、界面非白。
+
+
+## 5. CI 状态巡检工具与接入裁决
+
+`.github/scripts/ci-status.mjs` 是 CI 状态的一键巡检工具：`node ci-status.mjs <完整40位sha>`，输出三态裁决并配 exit code（PASS=0 / FAIL=1 / PENDING=0），可用于本地或脚本串联。
+
+- `head_sha` 过滤要求完整 40 位 SHA，短 SHA 一律返回 NO_RUN。
+- **不接入 ci.yml**：工具依赖 git credential 取 token，且 FAIL/PENDING 的 exit code 会干扰 workflow job 自身的结论语义；巡检定位是本地/事后工具，不是流水线闸门。
+- run 整体 `conclusion=cancelled` 通常是新推送顶替（同分支并发组），不等于失败；逐 job 终态才是判定依据。
