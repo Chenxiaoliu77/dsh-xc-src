@@ -10,7 +10,13 @@ if (!sha || !/^[0-9a-f]{7,40}$/u.test(sha)) {
 }
 
 function ghApi(path) {
-  return execFileSync('curl', ['-s', '-H', `Authorization: Bearer ${getToken()}`, `https://api.github.com/repos/${REPO}/${path}`], { encoding: 'utf8' })
+  try {
+    return execFileSync('curl', ['-s', '-sS', '-H', `Authorization: Bearer ${getToken()}`, `https://api.github.com/repos/${REPO}/${path}`], { encoding: 'utf8' })
+  }
+  catch (error) {
+    const status = error?.status ?? 'unknown'
+    throw new Error(`github api request failed (curl exit ${status})`)
+  }
 }
 
 function getToken() {
@@ -45,9 +51,15 @@ if (run.status !== 'completed') {
 }
 
 const jobs = JSON.parse(ghApi(`actions/runs/${run.id}/jobs?per_page=100`))
-const failed = jobs.jobs?.filter(j => j.conclusion && j.conclusion !== 'success' && j.conclusion !== 'skipped') ?? []
+const NEUTRAL = new Set(['success', 'skipped', 'cancelled'])
+const failed = jobs.jobs?.filter(j => j.conclusion && !NEUTRAL.has(j.conclusion)) ?? []
 for (const j of jobs.jobs ?? [])
   console.log(`  ${j.name}: ${j.status}/${j.conclusion ?? '-'}`)
+
+if (run.conclusion === 'cancelled' && failed.length === 0) {
+  console.log('CI_VERDICT: SUPERSEDED (run cancelled by a newer push, no failed jobs)')
+  process.exit(0)
+}
 
 if (failed.length === 0) {
   console.log('CI_VERDICT: PASS')

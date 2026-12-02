@@ -55,7 +55,7 @@ node --input-type=module -e "import { readReleaseIdentity } from './scripts/rele
 
 ## 5. CI 状态巡检工具与接入裁决
 
-`.github/scripts/ci-status.mjs` 是 CI 状态的一键巡检工具：`node ci-status.mjs <完整40位sha>`，输出三态裁决并配 exit code（PASS=0 / FAIL=1 / PENDING=0），可用于本地或脚本串联。
+`.github/scripts/ci-status.mjs` 是 CI 状态的一键巡检工具：`node ci-status.mjs <完整40位sha>`，输出四态裁决并配 exit code（PASS=0 / FAIL=1 / PENDING=0 / SUPERSEDED=0，run 整体 cancelled 且无失败 job 时判 SUPERSEDED 而非 FAIL，cancelled 的 job 视为顶替中性），可用于本地或脚本串联。
 
 - `head_sha` 过滤要求完整 40 位 SHA，短 SHA 一律返回 NO_RUN。
 - **不接入 ci.yml**：工具依赖 git credential 取 token，且 FAIL/PENDING 的 exit code 会干扰 workflow job 自身的结论语义；巡检定位是本地/事后工具，不是流水线闸门。
