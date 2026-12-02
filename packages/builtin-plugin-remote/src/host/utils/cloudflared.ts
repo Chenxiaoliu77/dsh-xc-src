@@ -34,7 +34,7 @@ const RE_VERSION = /^cloudflared version \d+\.\d+\.\d+/m
 const RE_QUICK_URL = /https:\/\/[a-z0-9][a-z0-9-]*\.trycloudflare\.com/
 
 /** 二进制准备阶段的进度：面板据此显示「下载中 x%」而不是静默等待。 */
-export interface CloudflaredProgress {
+interface CloudflaredProgress {
   stage: 'check' | 'download' | 'extract' | 'verify'
   url?: string
   received?: number
@@ -43,7 +43,7 @@ export interface CloudflaredProgress {
 
 export type CloudflaredProgressSink = (progress: CloudflaredProgress) => void
 
-export interface CloudflaredAsset {
+interface CloudflaredAsset {
   asset: string
   executable: string
   archive: boolean
@@ -70,7 +70,7 @@ export function cloudflaredDownloadUrls(asset: string, tag: string, version?: st
 }
 
 /** 官方发布的资产摘要：`sha256:` 前缀来自 GitHub Release API，与资产一一对应。 */
-export interface CloudflaredRelease {
+interface CloudflaredRelease {
   tag: string
   digest: string
   size?: number

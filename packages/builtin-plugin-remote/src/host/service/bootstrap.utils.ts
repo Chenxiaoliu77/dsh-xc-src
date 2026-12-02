@@ -689,7 +689,7 @@ export async function readRemoteDshVersion(session: RemoteSession): Promise<stri
   return remote.kind === 'installed' ? remote.version : undefined
 }
 
-export type RemoteDshPackageState
+type RemoteDshPackageState
   = | { kind: 'missing' }
     | { kind: 'installed', version: string }
     | { kind: 'unreadable', error: string }

@@ -1,5 +1,5 @@
 import type { NetworkInterfaceInfo } from 'node:os'
-import type { RemoteAuthPolicy, RemoteAuthScope, RemoteTunnelStatus } from '../types/index'
+import type { RemoteAuthPolicy, RemoteAuthScope } from '../types/index'
 import type { RemoteAccessAddress, RemoteAccessBody, RemoteAccessDocument, RemoteAccessParse, RemoteAddressFamily, RemoteAddressScope } from './access.types'
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -231,10 +231,6 @@ export function pairingLinksOf(input: { code: string, host: string | undefined, 
 /** 脱敏（S4 §6）：只保留开关、监听、认证开关/scope 与凭据存在性、地址清单、掩码链接与状态，绝不带 Token / 二维码 / 本机明细。 */
 
 /** 隧道脱敏：保留配置与运行期状态，去掉凭据与只属于完整分支的链接/二维码。 */
-export function redactTunnel(status: RemoteTunnelStatus): RemoteTunnelStatus {
-  const { token, link, qr, ...rest } = status
-  return rest
-}
 
 // --- internal ---
 function readVersion(raw: Record<string, unknown>, document: RemoteAccessDocument, warnings: string[]): void {

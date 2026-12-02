@@ -2,7 +2,7 @@ export type RemoteOs = 'linux' | 'macos'
 
 export type RemoteArch = 'x64' | 'arm64'
 
-export type DshAssetKind = 'pkg-zip' | 'npm-tgz'
+type DshAssetKind = 'pkg-zip' | 'npm-tgz'
 
 export interface RemoteAssetMatrix {
   os: RemoteOs

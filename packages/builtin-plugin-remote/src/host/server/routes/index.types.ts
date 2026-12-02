@@ -46,7 +46,7 @@ export interface RemoteMachinesResponse {
   error?: string
 }
 
-export interface RemoteMachineRowBody {
+interface RemoteMachineRowBody {
   name?: string
   host?: string
   port?: number
@@ -58,7 +58,7 @@ export interface RemoteMachineRowBody {
   tintBorder?: boolean
 }
 
-export interface RemoteMachineSecretsBody {
+interface RemoteMachineSecretsBody {
   password?: string
   passphrase?: string
 }
@@ -116,7 +116,7 @@ export interface RemoteCoreVersionsResponse {
   error?: string
 }
 
-export interface RemoteMachineEventItem {
+interface RemoteMachineEventItem {
   seq?: number
   ts?: string
   machineId?: string
@@ -158,14 +158,14 @@ export interface RemoteActionResponse {
   error?: string
 }
 
-export interface SyncPreviewPluginItem {
+interface SyncPreviewPluginItem {
   name?: string
   spec?: string
   syncable?: boolean
   reason?: string
 }
 
-export interface SyncPreviewSkillItem {
+interface SyncPreviewSkillItem {
   name?: string
   root?: string
 }
@@ -176,12 +176,12 @@ export interface SyncPreviewResponse {
   error?: string
 }
 
-export interface SyncPluginRefBody {
+interface SyncPluginRefBody {
   name?: string
   spec?: string
 }
 
-export interface SyncSkillRefBody {
+interface SyncSkillRefBody {
   name?: string
   root?: string
 }
@@ -192,7 +192,7 @@ export interface SyncApplyBody {
   skills?: SyncSkillRefBody[]
 }
 
-export interface SyncApplyItemResult {
+interface SyncApplyItemResult {
   kind?: string
   name?: string
   root?: string
