@@ -11,7 +11,7 @@
 - 远端能力声明：shared/core.ts `REMOTE_CORE_CAPABILITIES = ['listVersions','installVersion','activate','removeSlot']`（P2-2/P2-3 后）；无插件反向查询能力。
 - 桥接层：bridge/remote.rs REMOTE_ENDPOINTS 白名单 + remote-endpoints.json 双闸门（含 Rust 守卫测试 remote_whitelist_matches_generated_endpoints）。
 - 远端探测原语：core.utils.ts `remoteCopiesProbeCommand()` 探测 $HOME/.dsh-desktop/dependencies 目录；bootstrap.utils.ts `buildCoreVersionInstallScript`/REINSTALL 幂等。
-- 服务端路由：core.* 六条（P2-2/P2-3 新增 activate/remove）；machines.* 十一条；sync.apply/sync.preview 单向同步。
+- 服务端路由：`core.*` 六条（P2-2/P2-3 新增 activate/remove）；`machines.*` 十一条；`sync.apply`/`sync.preview` 单向同步。
 - 任务流：tasks.ts（create/append/since/forget）+ ::dsh 事件流 + events.ts 环形缓冲，反向操作可完整复用。
 
 ## 3. 缺口分析
