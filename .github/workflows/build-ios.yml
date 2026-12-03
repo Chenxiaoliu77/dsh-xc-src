@@ -139,7 +139,7 @@ jobs:
           (cd release && shasum -a 256 ./*.ipa ./THIRD_PARTY_NOTICES.md > SHA256SUMS-iOS.txt)
 
       - name: Upload IPA artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ios-ipa-${{ steps.meta.outputs.version }}
           path: release/
