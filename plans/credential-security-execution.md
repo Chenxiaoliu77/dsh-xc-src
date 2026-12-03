@@ -7,11 +7,11 @@
 
 | ID | 名称 | 优先级 | 验收检查 | 状态 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| Q1 | 凭据明文落盘 → 信封加密 | 高(must) | machines.json 中为 AES-256-GCM 密文；round-trip/篡改/惰性迁移单测绿；公开 API state.save 端到端落盘密文；typecheck 0 error | done (verified) | crypto.ts 新增 54 行 + driver.ts 改 seal/unseal；crypto.test.ts 7/7 passed；state.credential.test.ts 2/2 passed（state.save→driver 全链路，磁盘断言 enc:v1: 且无明文，load 还原，历史明文自动加密回写）；全量 test 1006 passed|48 skipped（110 files passed|2 skipped）；typecheck 0 error |
+| Q1 | 凭据明文落盘 → 信封加密 | 高(must) | machines.json 中为 AES-256-GCM 密文；round-trip/篡改/惰性迁移单测绿；公开 API state.save 端到端落盘密文；typecheck 0 error | done (verified) | crypto.ts 新增 54 行 + driver.ts 改 seal/unseal；crypto.test.ts 7/7 passed；state.credential.test.ts 2/2 passed（state.save→driver 全链路，磁盘断言 enc:v1: 且无明文，load 还原，历史明文自动加密回写）；全量 test 1006 passed\|48 skipped（110 files passed\|2 skipped）；typecheck 0 error |
 | Q6 | cookie Secure | 高 | gateway.ts source===tunnel 追加 Secure；tsc 0 error | done (verified) | 前轮 diff + typecheck 0 error |
-| Q7 | 端口校验 | 高 | schema step/min/max + routes/state 双守卫；test 全绿 | done (verified) | 前轮 diff + test 997 passed |
+| Q7 | 端口校验 | 高 | schema step/min/max + routes/state 双守卫；test 全绿 | done (verified) | 前轮 diff + test 997 passed \|
 | Q4 | 死代码清理 | 中 | barrel 17 exports→~0；净删 149 行；typecheck+test 绿 | done (verified) | 34 文件 diff，112+/261- |
-| Q3 | UI 工具零测试 | 中 | style.test.ts 7 cases 绿 | done (verified) | test:unit 997 passed |
+| Q3 | UI 工具零测试 | 中 | style.test.ts 7 cases 绿 | done (verified) | test:unit 997 passed \|
 | Q8 | startCommand 信任边界 | 中 | 文档裁决定案，测试覆盖默认/自定义分支 | done (verified) | audit-findings-resolution.md + bootstrap.utils.test.ts:115/773/782 |
 | Q9 | knip 崩溃/死文件结论 | 中 | 白名单就位；崩溃定为工具问题 | done (verified) | knip.json ignore + 裁决文档 |
 | Q10 | magic prefix | 低 | 裁决为自洽 CSS-modules，文档化 | done (verified) | 裁决文档 |
@@ -30,7 +30,7 @@
 ## Q1 端到端契约验证（2026-12-03 补，recorded）
 - 缺口：crypto.test.ts 7 个用例 mock runtime 直接驱动 driver，证明原语正确但未走公开 API state.save→storage→driver，缺「应用真的加密凭据」直接证据。
 - 补测：新增 packages/builtin-plugin-remote/src/host/service/state.credential.test.ts（2 tests），mock dsh-tauri defineService 与 config/runtime(machineTable/stateDocumentPath)；用例1 经 state.save 存带 password/passphrase 机器，读磁盘断言 startsWith enc:v1: 且不含明文，state.load 断言还原；用例2 历史明文 machines.json 经 load 可读、随后 save 自动加密回写。
-- 验证：pnpm exec vitest run --project unit state.credential.test.ts → 2/2 passed；pnpm run typecheck → 0 error；pnpm run test:unit → 1006 passed|48 skipped（110 files passed|2 skipped），零回归。
+- 验证：pnpm exec vitest run --project unit state.credential.test.ts → 2/2 passed；pnpm run typecheck → 0 error；pnpm run test:unit → 1006 passed\|48 skipped（110 files passed\|2 skipped），零回归。
 - 教训：driver.setItem/getItem 是 unstorage Driver 可选签名（TS2722/TS2554），测试需 cast；state.save 参数需满足 MachineProfile 全字段。
 
 ## 中断恢复锚点
@@ -38,7 +38,7 @@
 ## Q1 迁移边界裁决（recorded）
 - migrate.ts 不改：它是通用迁移函数（machines.json 与 known-hosts.json 共用），加 transform 参数会引入中间层，违反 development.md「零中间层」。存量明文经 driver.readDocument 的 unseal 原样放行（惰性迁移），下次 state.save 自动加密回写；窗口期由 0o600 文件 + 0o700 目录兜底。
 - access.json / known-hosts.json 不含 password/passphrase（git grep 实证），唯一凭据落盘点 machines.json 已被 driver 层加密覆盖。
-- 验证证据：pnpm run typecheck → 0 error；pnpm exec vitest run --project unit crypto.test.ts → 7/7；pnpm run test:unit → 1004 passed|48 skipped（109 files passed|2 skipped），零回归。
+- 验证证据：pnpm run typecheck → 0 error；pnpm exec vitest run --project unit crypto.test.ts → 7/7；pnpm run test:unit → 1004 passed\|48 skipped（109 files passed\|2 skipped），零回归。
 ## K1 穷尽探查与我自持裁决（2026-12-03，recorded — 不再 manual handoff）
 - 探查命令与结果：`rg -i safeStorage|encryptString|decryptString apps/desktop/src crates/tauri-runtime-electron/source/tauri/crates` → 0 命中；`rg -l safeStorage apps/desktop/src packages crates/... | wc -l` → 0；`rg -l 'invoke(' packages/builtin-plugin-remote/src/host | wc -l` → 0；`rg -i keychain|credential|secret packages/dsh-tauri packages/builtin-plugin-tauri` → 仅 account.ts:80 登录状态字面量与 request.ts:33 TLS 布尔，均与用户密码存储无关；crates/electron-rs/src/ipc.rs:870-885 的 credential 是 IPC 握手随机令牌（BCryptGenRandom / urandom），非凭据持久化设施。
 - 阻塞性质：客观外部能力缺失 + 宿主约束（不构建命令、approval disabled），非执行偏差。按 ledger 状态机合法记为 blocked（不是 dropped，不需用户批准即可停在阻塞态；但也不得伪装 done）。

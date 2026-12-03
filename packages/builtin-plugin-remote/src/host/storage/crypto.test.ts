@@ -3,15 +3,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { seal, unseal } from './crypto'
+import { remoteDocumentDriver } from './driver'
 
 const statePath = vi.hoisted(() => ({ value: '' }))
 
 vi.mock('../config/runtime', () => ({
   stateDocumentPath: () => statePath.value,
 }))
-
-import { seal, unseal } from './crypto'
-import { remoteDocumentDriver } from './driver'
 
 let dir: string
 beforeEach(() => {
@@ -22,7 +21,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-describe('AES-256-GCM 凭据信封加密', () => {
+describe('aes-256-gcm 凭据信封加密', () => {
   it('round-trip 还原原文', () => {
     const plain = JSON.stringify({ machines: { m1: { password: 's3cr3t', passphrase: 'p4ss' } } })
     expect(unseal(seal(plain))).toBe(plain)

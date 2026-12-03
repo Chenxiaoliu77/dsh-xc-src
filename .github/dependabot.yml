@@ -9,20 +9,20 @@ updates:
     groups:
       dsh-runtime:
         patterns:
-          - "@deepseek-ai/*"
-          - "cordis*"
-          - "cosmokit"
+          - '@deepseek-ai/*'
+          - 'cordis*'
+          - cosmokit
       build-and-test:
         patterns:
-          - "vitest"
-          - "vite"
-          - "eslint*"
-          - "@antfu/*"
-          - "typescript"
-          - "tsdown"
+          - vitest
+          - vite
+          - 'eslint*'
+          - '@antfu/*'
+          - typescript
+          - tsdown
       types:
         patterns:
-          - "@types/*"
+          - '@types/*'
 
   - package-ecosystem: cargo
     directory: /apps/desktop/src-tauri

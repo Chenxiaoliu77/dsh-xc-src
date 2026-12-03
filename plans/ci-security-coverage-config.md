@@ -15,7 +15,7 @@ HEAD: b8a645e（本次落地提交）｜基线 ad974e9｜日期 2026-12-03
 | OP-2 | CI CVE 门禁 | ci.yml unit job typecheck 前加 `pnpm audit --prod --audit-level critical` | critical CVE 阻断 PR | done (verified) | git diff :290-296 三行；commit b8a645e |
 | OP-3 | 覆盖率门禁 | vitest.config.ts coverage.thresholds = lines50/statements50/functions45/branches45 | 覆盖率回退阻断 PR | done (verified) | 基线实测 lines54.01/statements53.86/functions50.75/branches48.7；带阈值重跑 COV_THRESHOLD_EXIT=0 |
 | OP-4 | jsx-a11y lint | 评估离线落地可行性 | 无障碍 lint 规则 | blocked | eslint-plugin-jsx-a11y 未安装、无网络安装；53 个 tsx 组件；给方案不强推 |
-| OP-5 | 回归验证 | 当场重跑 typecheck + test:unit | 零回归 | done (verified) | TYPECHECK_EXIT=0；TEST_EXIT=0，110 passed|2 skipped，1006 passed|48 skipped（15:40:11 实测） |
+| OP-5 | 回归验证 | 当场重跑 typecheck + test:unit | 零回归 | done (verified) | TYPECHECK_EXIT=0；TEST_EXIT=0，110 passed\|2 skipped，1006 passed\|48 skipped（15:40:11 实测） |
 
 ## 覆盖率阈值设定依据
 

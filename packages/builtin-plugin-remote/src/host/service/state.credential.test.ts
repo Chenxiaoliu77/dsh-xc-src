@@ -2,6 +2,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MachineId } from '../types/index'
+import { state } from './state'
 
 const statePath = vi.hoisted(() => ({ value: '' }))
 const machineTable = vi.hoisted(() => ({ enabled: false, machines: new Map<string, unknown>() }))
@@ -11,9 +13,6 @@ vi.mock('../config/runtime', () => ({
   machineTable,
   stateDocumentPath: () => statePath.value,
 }))
-
-import { MachineId } from '../types/index'
-import { state } from './state'
 
 let dir: string
 beforeEach(() => {
@@ -47,8 +46,8 @@ describe('凭据落盘端到端加密（state.save → storage → driver）', (
     expect(raw).not.toContain(passphrase)
 
     const loaded = await state.load()
-    expect(loaded.machines['m1']?.password).toBe(password)
-    expect(loaded.machines['m1']?.passphrase).toBe(passphrase)
+    expect(loaded.machines.m1?.password).toBe(password)
+    expect(loaded.machines.m1?.passphrase).toBe(passphrase)
   })
 
   it('历史明文 machines.json 经 load 可读，随后 save 自动加密回写', async () => {
@@ -63,9 +62,9 @@ describe('凭据落盘端到端加密（state.save → storage → driver）', (
     writeFileSync(statePath.value, legacy)
 
     const loaded = await state.load()
-    expect(loaded.machines['m2']?.password).toBe('legacy-pw-42')
+    expect(loaded.machines.m2?.password).toBe('legacy-pw-42')
 
-    await state.save({ ...loaded.machines['m2']! })
+    await state.save({ ...loaded.machines.m2! })
     const raw = readFileSync(statePath.value, 'utf8')
     expect(raw.startsWith('enc:v1:')).toBe(true)
     expect(raw).not.toContain('legacy-pw-42')

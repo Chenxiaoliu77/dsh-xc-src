@@ -20,7 +20,6 @@ export const OBSTRUCTIONS_EFFECT = `${PLUGIN_ID}: settings obstructions`
 export const SETTINGS_OPEN_EFFECT = `${PLUGIN_ID}: settings deep-link`
 export const CONTEXT_MENU_EFFECT = `${PLUGIN_ID}: context menu`
 
-
 export const SETTINGS_TRIGGER_PRIORITY = -1
 
 export const SETTINGS_UNDERLAY_SLOT_KEYS = ['sidebar', 'main', 'rightbar'] as const

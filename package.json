@@ -88,6 +88,7 @@
     "diff": "catalog:",
     "dsh-taiwind": "catalog:",
     "eslint": "catalog:lint",
+    "eslint-plugin-jsx-a11y": "catalog:lint",
     "eslint-plugin-react-refresh": "catalog:lint",
     "h3": "catalog:",
     "immer": "catalog:",

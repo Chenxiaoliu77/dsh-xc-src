@@ -42,7 +42,7 @@ export function seal(plain: string): string {
 }
 
 export function unseal(text: string): string {
-  if (!text.startsWith(PREFIX + ':'))
+  if (!text.startsWith(`${PREFIX}:`))
     return text
   const parts = text.split(':')
   if (parts.length !== 5)

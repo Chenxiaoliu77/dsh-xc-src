@@ -2,6 +2,7 @@ import antfu from '@antfu/eslint-config'
 
 export default antfu({
   react: true,
+  a11y: true,
   ignores: ['AGENTS.*', 'docs', 'skills', 'node_modules', 'dist', '**/dist.shell/**', 'target', 'apps/desktop/src-tauri', 'apps/native/android', 'apps/native/ios', 'apps/native/.expo', 'packages/*/skills', 'packages/builtin-plugin-ui/src/client/styles/index.ts', 'apps/native/src/uniwind-types.d.ts', '.dsh-project-memory/**', '.workbuddy/**', '.temp', '.pua/**', '.dsh/**'],
 }, {
   files: ['packages/**/*.{ts,tsx,jsx,mts,cts}'],
