@@ -60,3 +60,10 @@ node --input-type=module -e "import { readReleaseIdentity } from './scripts/rele
 - `head_sha` 过滤要求完整 40 位 SHA，短 SHA 一律返回 NO_RUN。
 - **不接入 ci.yml**：工具依赖 git credential 取 token，且 FAIL/PENDING 的 exit code 会干扰 workflow job 自身的结论语义；巡检定位是本地/事后工具，不是流水线闸门。
 - run 整体 `conclusion=cancelled` 通常是新推送顶替（同分支并发组），不等于失败；逐 job 终态才是判定依据。
+
+## 6. 依赖安全与覆盖率门禁（2026-12-03 新增）
+
+- `.github/dependabot.yml` 覆盖三生态：npm（根目录，weekly/monday，open-pull-requests-limit 10，按 `dsh-runtime` / `build-and-test` / `types` 分组）、cargo（`/apps/desktop/src-tauri`，weekly/monday，limit 5）、github-actions（根目录，weekly/monday，limit 5）。
+- `.github/workflows/ci.yml` 的 `unit` job 在 typecheck 前新增 `Dependency CVE audit (production, critical)` step，命令 `pnpm audit --prod --audit-level critical`：只扫生产依赖、只卡 critical 级漏洞，避免 dev 依赖噪声让 CI 长期红灯。
+- `vitest.config.ts` 新增 coverage thresholds `{ lines: 50, statements: 50, functions: 45, branches: 45 }`；覆盖率低于阈值时 `pnpm exec vitest run --coverage` 非零退出。
+- 本地核验：`pnpm exec vitest run --coverage`（阈值门禁离线可跑；`pnpm audit` 依赖 registry 可达，本机网络受限时以 CI runner 结果为准）。
