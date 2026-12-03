@@ -72,7 +72,7 @@ jobs:
       # PR 合并建 tag：bumpp --pr 不在本地打 tag，由这里在 merge commit 上建。
       - name: Create release tag
         if: github.event_name == 'pull_request'
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
           RELEASE_SHA: ${{ steps.meta.outputs.source_ref }}
