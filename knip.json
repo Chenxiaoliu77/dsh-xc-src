@@ -26,7 +26,8 @@
       "ignoreExportsUsedInFile": true,
       "ignore": [
         "src/apis/remote.ts",
-        "src/apis/remote.types.ts"
+        "src/apis/remote.types.ts",
+        "src/types/deps-root.ts"
       ]
     },
     "packages/builtin-plugin-archive": {
@@ -48,7 +49,8 @@
       ],
       "ignoreExportsUsedInFile": true,
       "ignore": [
-        "src/client/apis/**"
+        "src/client/apis/**",
+        "src/client/service/restart.types.ts"
       ]
     },
     "packages/builtin-plugin-model": {
@@ -106,7 +108,8 @@
     },
     "packages/builtin-plugin-config": {
       "entry": [
-        "src/index.ts"
+        "src/index.ts",
+        "genapi.config.ts"
       ],
       "ignoreExportsUsedInFile": true
     }

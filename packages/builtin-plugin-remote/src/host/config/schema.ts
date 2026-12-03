@@ -29,7 +29,7 @@ export const ConfigSchema: z<Config> = z.object({
   knownHostsPath: z.string(),
   statePath: z.string(),
   sshDir: z.string(),
-  remotePort: z.number().default(DEFAULT_REMOTE_PORT),
+  remotePort: z.number().step(1).min(1).max(65535).default(DEFAULT_REMOTE_PORT),
   startCommand: z.string(),
   installRepo: z.string(),
   installRef: z.string(),

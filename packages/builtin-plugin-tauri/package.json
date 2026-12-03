@@ -71,12 +71,10 @@
     "@types/lodash-es": "catalog:types",
     "css-render": "catalog:ui",
     "date-fns": "catalog:utils",
-    "dsh-tauri-config": "workspace:*",
     "lodash-es": "catalog:utils",
     "react-if-lite": "catalog:runtime",
     "tailwind-variants": "catalog:runtime",
     "tsdown": "catalog:cli",
-    "valtio": "catalog:",
     "valtio-define": "catalog:runtime"
   }
 }

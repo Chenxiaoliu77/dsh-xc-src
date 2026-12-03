@@ -142,18 +142,30 @@ allowBuilds:
 
 catalog:
   '@choochmeque/tauri-plugin-notifications-api': 0.5.0-rc.14
+  '@deepseek-ai/dsh-util-code-language': 0.2.2-rc.2
   '@genapi/core': ^4.1.4
   '@genapi/pipeline': ^4.1.4
   '@genapi/presets': ^4.1.4
   '@modelcontextprotocol/client': 2.2.0
+  '@shikijs/langs': 4.6.0
+  '@tailwindcss/vite': 4.3.5
   '@tauri-apps/plugin-os': ^2.3.2
   '@tauri-apps/plugin-store': ^2.4.4
+  '@types/ssh2': ^1.15.6
+  '@vitejs/plugin-react': ^4.7.0
+  diff: 9.0.0
   dsh-h3: 0.2.1
   dsh-taiwind: ^0.3.6
   h3: 2.0.1
+  immer: 10.1.1
+  pathe: ^2.0.3
   react-native-lucide: npm:lucide-react-native@1.50.0
+  shiki: 4.6.0
+  simple-icons: 16.38.0
+  ssh2: ^1.17.0
   tauri-runtime-electron: ^0.0.0
   valtio: ^2.3.2
+  zustand: 4.4.7
 
 catalogs:
   build:

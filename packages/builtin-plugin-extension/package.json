@@ -78,11 +78,9 @@
   "devDependencies": {
     "@types/lodash-es": "catalog:types",
     "dompurify": "catalog:ui",
-    "dsh-tauri-config": "workspace:*",
     "dsh-tauri-ui": "workspace:*",
     "marked": "catalog:ui",
     "react": "catalog:runtime",
-    "react-dom": "catalog:runtime",
     "smol-toml": "catalog:utils",
     "tsdown": "catalog:cli"
   }

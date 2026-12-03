@@ -84,8 +84,8 @@ export function saveRowOf(value: { row?: unknown }): MachineSaveRow {
     throw new Error('invalid row: host')
   if (typeof fields.user !== 'string')
     throw new Error('invalid row: user')
-  const port = typeof fields.port === 'number' ? fields.port : DEFAULT_SSH_PORT
-  const remotePort = typeof fields.remotePort === 'number' ? fields.remotePort : DEFAULT_REMOTE_PORT
+  const port = typeof fields.port === 'number' && Number.isInteger(fields.port) && fields.port >= 1 && fields.port <= 65535 ? fields.port : DEFAULT_SSH_PORT
+  const remotePort = typeof fields.remotePort === 'number' && Number.isInteger(fields.remotePort) && fields.remotePort >= 1 && fields.remotePort <= 65535 ? fields.remotePort : DEFAULT_REMOTE_PORT
   const startCommand = typeof fields.startCommand === 'string' && fields.startCommand !== ''
     ? fields.startCommand
     : undefined

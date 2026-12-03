@@ -176,10 +176,6 @@ export function migrateLegacyState(): string | undefined {
 
 /** 迁移失败原因（面板经 `GET /settings` 展示的那一条告警）；成功或无需迁移时为 undefined。 */
 
-export function setMigrationWarning(warning: string | undefined): void {
-  migrationWarning = warning
-}
-
 function migrateInto(source: string, target: string, reasons: string[]): void {
   try {
     migrateDocument(source, target)

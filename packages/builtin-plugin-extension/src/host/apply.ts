@@ -2,7 +2,6 @@ import type { HostContext } from 'dsh-tauri'
 import type { Config } from './apply.types'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'pathe'
-import { PLUGIN_ID } from '../shared/constants'
 import { disposeProviderRuntime, resetProviderRuntime } from './config/runtime'
 import { server } from './server'
 import { profile } from './service/profile'
@@ -16,8 +15,6 @@ interface HmrHandle {
   runExclusive: <T>(operation: () => Promise<T>) => Promise<T>
   reconcileProfile?: () => Promise<{ restartReason?: string }>
 }
-
-export const name = PLUGIN_ID
 
 export const inject = ['webServer', 'skills', 'connection', 'credentials']
 

@@ -73,10 +73,7 @@
   "devDependencies": {
     "@css-render/plugin-bem": "catalog:ui",
     "@gravity-ui/icons": "catalog:runtime",
-    "@reause/core": "catalog:runtime",
     "css-render": "catalog:ui",
-    "dsh-tauri-config": "workspace:*",
-    "tailwind-variants": "catalog:runtime",
     "tsdown": "catalog:cli"
   }
 }

@@ -81,11 +81,6 @@ export interface CoreUnreadableSlot {
   error: string
 }
 
-export interface CoreRowRef {
-  targetId: string
-  slotKey: string
-}
-
 export type CoreOperation = 'installVersion' | 'activate' | 'removeSlot'
 
 export type CoreTaskState = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'

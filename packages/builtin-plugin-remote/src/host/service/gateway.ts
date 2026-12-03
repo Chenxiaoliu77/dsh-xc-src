@@ -355,7 +355,7 @@ async function admitAuthenticated(entry: GatewayEntry, request: IncomingMessage,
   const authenticated = !pairing && verifySession(parseCookieHeader(cookieHeaderOf(request.headers.cookie)).get(SESSION_COOKIE), policy.sessionSecret, now)
   if (verifyDeviceSession(provided, policy.sessionSecret, now) || (authenticated && provided?.startsWith('v1.'))) {
     authFailures.delete(bucket)
-    writeSessionRedirect(response, policy, url.pathname, now)
+    writeSessionRedirect(response, policy, url.pathname, now, source)
     return false
   }
   if (authenticated)
@@ -368,7 +368,7 @@ async function admitAuthenticated(entry: GatewayEntry, request: IncomingMessage,
   if (request.method === 'GET' && url.pathname === '/' && url.searchParams.has(AUTH_QUERY)) {
     if (tokenMatches(provided, policy.linkToken) || (provided !== undefined && (policy.consumePairingCode?.(provided) ?? tokenMatches(provided, policy.pairingCode ?? null)))) {
       authFailures.delete(bucket)
-      writeSessionRedirect(response, policy, url.pathname, now)
+      writeSessionRedirect(response, policy, url.pathname, now, source)
       return false
     }
     failAuth(bucket, now, request, response, '链接已失效，请输入新的配对码。')
@@ -380,7 +380,7 @@ async function admitAuthenticated(entry: GatewayEntry, request: IncomingMessage,
     const completedAt = Date.now()
     if (submitted !== undefined && isAuthConfigured(latest) && (tokenMatches(submitted, latest.linkToken) || (latest.consumePairingCode?.(submitted) ?? tokenMatches(submitted, latest.pairingCode ?? null)))) {
       authFailures.delete(bucket)
-      writeSessionRedirect(response, latest, pairing ? '/' : `${url.pathname}${url.search}`, completedAt)
+      writeSessionRedirect(response, latest, pairing ? '/' : `${url.pathname}${url.search}`, completedAt, source)
       return false
     }
     failAuth(bucket, completedAt, request, response, '配对码不正确或已失效。')
@@ -426,20 +426,21 @@ function writeAuthChallenge(request: IncomingMessage, response: ServerResponse, 
   response.end(html)
 }
 
-function writeSessionRedirect(response: ServerResponse, policy: RemoteAuthPolicy, target: string, now: number): void {
+function writeSessionRedirect(response: ServerResponse, policy: RemoteAuthPolicy, target: string, now: number, source: RemoteSourceClass): void {
   const ticket = signSession(policy.sessionSecret, now)
   response.writeHead(302, {
     'location': target,
-    'set-cookie': sessionCookieOf(ticket, now),
+    'set-cookie': sessionCookieOf(ticket, now, source),
     'cache-control': 'no-store',
     'referrer-policy': 'no-referrer',
   })
   response.end()
 }
 
-function sessionCookieOf(ticket: RemoteSessionTicket, now: number): string {
+function sessionCookieOf(ticket: RemoteSessionTicket, now: number, source: RemoteSourceClass): string {
   const maxAge = Math.max(0, Math.floor((ticket.expiresAt - now) / 1000))
-  return `${SESSION_COOKIE}=${ticket.value}; Max-Age=${maxAge}; Path=/; HttpOnly; SameSite=Lax`
+  const secure = source === 'tunnel' ? '; Secure' : ''
+  return `${SESSION_COOKIE}=${ticket.value}; Max-Age=${maxAge}; Path=/; HttpOnly; SameSite=Lax${secure}`
 }
 
 function writeDenied(request: IncomingMessage, response: ServerResponse, reason: string): void {

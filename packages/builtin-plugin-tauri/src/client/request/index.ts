@@ -4,7 +4,7 @@ import { defaultErrorMessage, parseJsonResponse } from './index.utils'
 
 export type FetchOptions = OfetchOptions<'json'>
 
-export const fetch = createFetch({
+export const ofetch = createFetch({
   defaults: {
     retry: 0,
     parseResponse: parseJsonResponse,
@@ -13,5 +13,3 @@ export const fetch = createFetch({
     },
   },
 })
-
-export const ofetch = fetch

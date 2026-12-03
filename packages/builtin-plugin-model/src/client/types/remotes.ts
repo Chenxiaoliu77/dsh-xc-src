@@ -1,6 +1,6 @@
 import type { JsonValue, LlmModelDiscoveryRequest, RemoteResult, LlmDiscoveredModel as UILlmDiscoveredModel } from 'dsh-tauri-ui/client'
 
-export type { JsonValue, LlmModelDiscoveryRequest, RemoteFailure, RemoteResult } from 'dsh-tauri-ui/client'
+export type { JsonValue, LlmModelDiscoveryRequest, RemoteResult } from 'dsh-tauri-ui/client'
 
 export interface CredentialInfo {
   configured: boolean

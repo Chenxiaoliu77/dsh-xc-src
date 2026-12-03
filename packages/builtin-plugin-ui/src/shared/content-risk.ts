@@ -60,10 +60,6 @@ export function lastTurnEndReason(values: readonly unknown[] | undefined): TurnE
   return undefined
 }
 
-export function isContentRiskTurnEnd(values: readonly unknown[] | undefined): boolean {
-  return isContentRiskFailure(lastTurnEndReason(values)?.error)
-}
-
 export function contentRiskRecoveryRange(input: {
   events: readonly unknown[]
   nodes: readonly number[]

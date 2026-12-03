@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'pathe'
 import { stateDocumentPath } from '../config/runtime'
+import { seal, unseal } from './crypto'
 
 const DOCUMENT_KEY = 'state'
 
@@ -32,12 +33,16 @@ export function remoteDocumentDriver(): Driver {
 }
 
 function readDocument(): string | undefined {
+  let text: string
   try {
-    return readFileSync(stateDocumentPath(), 'utf8')
+    text = readFileSync(stateDocumentPath(), 'utf8')
   }
   catch {
     return undefined
   }
+  if (text === '')
+    return undefined
+  return unseal(text)
 }
 
 function writeDocument(text: string): void {
@@ -45,7 +50,7 @@ function writeDocument(text: string): void {
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
   const temp = `${file}.${randomBytes(6).toString('hex')}.tmp`
   try {
-    writeFileSync(temp, `${JSON.stringify(JSON.parse(text) as unknown, null, 2)}\n`, { mode: 0o600, flag: 'wx' })
+    writeFileSync(temp, seal(`${JSON.stringify(JSON.parse(text) as unknown, null, 2)}\n`), { mode: 0o600, flag: 'wx' })
     renameSync(temp, file)
   }
   catch (error) {

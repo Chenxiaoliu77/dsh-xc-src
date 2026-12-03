@@ -5,11 +5,9 @@ import {
   deleteSessionArchive,
   deleteSessionWorkspaceArchive,
   getSessionArchive,
-  postSessionArchive,
   postSessionArchiveClear,
   postSessionArchiveRestore,
   postSessionOpenPath,
-  postSessionWorkspaceArchive,
 } from '../apis'
 import { ARCHIVE_RESYNC_TIMEOUT_MS } from '../constants'
 import { locale } from '../locales'
@@ -36,15 +34,6 @@ export async function fetchArchive(): Promise<ArchivedListPayload | null> {
     store.archive.error = errorMessage(error)
     return null
   }
-}
-
-export function archiveSession(input: { sessionId: string }): Promise<ActionOutcome> {
-  store.archive.suppressedSessionIds = store.archive.suppressedSessionIds.filter(id => id !== input.sessionId)
-  return runMutation({ mutate: () => postSessionArchive({ sessionId: input.sessionId }) })
-}
-
-export function archiveWorkspace(input: { workspaceId: string, sessionIds: readonly string[] }): Promise<ActionOutcome> {
-  return runMutation({ mutate: () => postSessionWorkspaceArchive({ workspaceId: input.workspaceId, sessionIds: [...input.sessionIds] }) })
 }
 
 export function unarchiveSession(input: { sessionId: string, resync?: Resync }): Promise<ActionOutcome> {

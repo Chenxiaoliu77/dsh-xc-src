@@ -69,11 +69,7 @@
     "pathe": "catalog:utils"
   },
   "devDependencies": {
-    "@reause/core": "catalog:runtime",
-    "dsh-tauri-config": "workspace:*",
     "dsh-tauri-ui": "workspace:*",
-    "tailwind-variants": "catalog:runtime",
-    "tsdown": "catalog:cli",
-    "valtio-define": "catalog:runtime"
+    "tsdown": "catalog:cli"
   }
 }

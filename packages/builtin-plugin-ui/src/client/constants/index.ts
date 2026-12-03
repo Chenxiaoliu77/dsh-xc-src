@@ -20,9 +20,6 @@ export const OBSTRUCTIONS_EFFECT = `${PLUGIN_ID}: settings obstructions`
 export const SETTINGS_OPEN_EFFECT = `${PLUGIN_ID}: settings deep-link`
 export const CONTEXT_MENU_EFFECT = `${PLUGIN_ID}: context menu`
 
-export const TURN_NAVIGATION_LABEL_ZH = '轮次导航'
-export const TURN_NAVIGATION_LABEL_EN = 'Turn navigation'
-export const TURN_NAVIGATION_SELECTOR = `:is(nav[aria-label="${TURN_NAVIGATION_LABEL_ZH}"], nav[aria-label="${TURN_NAVIGATION_LABEL_EN}"])`
 
 export const SETTINGS_TRIGGER_PRIORITY = -1
 

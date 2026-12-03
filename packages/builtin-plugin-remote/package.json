@@ -84,7 +84,6 @@
     "@types/react-dom": "catalog:types",
     "@types/semver": "catalog:types",
     "@types/ssh2": "catalog:types",
-    "dsh-tauri-config": "workspace:*",
     "qrcode": "catalog:utils",
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime",
