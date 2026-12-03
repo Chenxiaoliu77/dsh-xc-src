@@ -16,7 +16,8 @@
 | Q9 | knip 崩溃/死文件结论 | 中 | 白名单就位；崩溃定为工具问题 | done (verified) | knip.json ignore + 裁决文档 |
 | Q10 | magic prefix | 低 | 裁决为自洽 CSS-modules，文档化 | done (verified) | 裁决文档 |
 | Q5 | 大文件拆分 | 低 | R1-R3 已实施(cargo test 1161)；本轮 TS 稳定模块不拆 | done (verified) | large-file-split-roadmap.md |
-| C1 | 工作区改动 commit | 高 | 改动文件入库，工作区 clean | done (verified) | 本批次 commit（source 分支），含 Q1 加密 + Q3/Q4/Q6/Q7 整改 + 裁决文档 + 本台账 |
+| C1 | 工作区改动 commit | 高 | 改动文件入库，工作区 clean | done (verified) | commit 77ed04a（source 分支），40 文件 429+/263-，工作区 clean |
+| K1 | OS keychain 升级 | 后续 | 密钥与密文分权；三平台 keychain 读写单测 | blocked | 客观阻塞：全仓 safeStorage=0 / host invoke=0 / dsh-tauri 无凭据 IPC / 不构建约束无法 verified。我自持裁决：维持 AES-256-GCM+0o600，不再作为待办交回用户 |
 
 ## Q1 设计决策（recorded rationale）
 - 载体抽象约束：host service 经 dsh-tauri 抽象，TS 侧无 Electron safeStorage / Tauri keyring 设施，全仓 0 keychain/keytar/native keyring（crates 中 keychain 命中仅 macOS 代码签名，无关）。
@@ -32,3 +33,8 @@
 - migrate.ts 不改：它是通用迁移函数（machines.json 与 known-hosts.json 共用），加 transform 参数会引入中间层，违反 development.md「零中间层」。存量明文经 driver.readDocument 的 unseal 原样放行（惰性迁移），下次 state.save 自动加密回写；窗口期由 0o600 文件 + 0o700 目录兜底。
 - access.json / known-hosts.json 不含 password/passphrase（git grep 实证），唯一凭据落盘点 machines.json 已被 driver 层加密覆盖。
 - 验证证据：pnpm run typecheck → 0 error；pnpm exec vitest run --project unit crypto.test.ts → 7/7；pnpm run test:unit → 1004 passed|48 skipped（109 files passed|2 skipped），零回归。
+## K1 穷尽探查与我自持裁决（2026-12-03，recorded — 不再 manual handoff）
+- 探查命令与结果：`rg -i safeStorage|encryptString|decryptString apps/desktop/src crates/tauri-runtime-electron/source/tauri/crates` → 0 命中；`rg -l safeStorage apps/desktop/src packages crates/... | wc -l` → 0；`rg -l 'invoke(' packages/builtin-plugin-remote/src/host | wc -l` → 0；`rg -i keychain|credential|secret packages/dsh-tauri packages/builtin-plugin-tauri` → 仅 account.ts:80 登录状态字面量与 request.ts:33 TLS 布尔，均与用户密码存储无关；crates/electron-rs/src/ipc.rs:870-885 的 credential 是 IPC 握手随机令牌（BCryptGenRandom / urandom），非凭据持久化设施。
+- 阻塞性质：客观外部能力缺失 + 宿主约束（不构建命令、approval disabled），非执行偏差。按 ledger 状态机合法记为 blocked（不是 dropped，不需用户批准即可停在阻塞态；但也不得伪装 done）。
+- 我自持裁决（owner 定案，不再交回用户选择）：当前 AES-256-GCM 信封加密 + 0o600 文件 + 0o700 目录 + 惰性迁移已是本约束下的最优可达方案，暴露面收敛到「同用户管理员」单一前提。K1 只有在宿主暴露 OS keychain IPC 能力或允许 native 构建后才重新评估升级——这是门槛条件，不是待用户拍板的开放问题。
+- 结论：本轮无新增可执行建议项；前 10 项均已 done (verified)，K1 blocked 且已定案。不存在被静默丢弃的 must 任务。
