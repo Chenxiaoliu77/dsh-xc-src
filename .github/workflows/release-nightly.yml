@@ -239,7 +239,7 @@ jobs:
       # 三个平台都构建成功后才移动日期 tag、生成变更日志：构建失败时已发布的 Release
       # 及其 tag 保持原样。
       - name: Point dated nightly tag at this commit
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           NIGHTLY_SHA: ${{ needs.prepare.outputs.source_ref }}
           NIGHTLY_TAG: ${{ needs.prepare.outputs.tag }}
@@ -302,7 +302,7 @@ jobs:
           gh release upload "$NIGHTLY_TAG" "${assets[@]}" --clobber
 
       - name: Point rolling alias tag at this commit
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           NIGHTLY_SHA: ${{ needs.prepare.outputs.source_ref }}
         with:
@@ -383,7 +383,7 @@ jobs:
 
       - name: Prune stale nightly installer assets
         if: success()
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('node:fs');
