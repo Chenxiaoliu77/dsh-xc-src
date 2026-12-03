@@ -162,13 +162,13 @@ jobs:
       contents: write
     steps:
       - name: Download APK artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: android-apk-${{ needs.build.outputs.version }}
           path: release
 
       - name: Download IPA artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ios-ipa-${{ needs.build-ios.outputs.version }}
           path: release
