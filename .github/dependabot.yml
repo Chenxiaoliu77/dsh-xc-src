@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      dsh-runtime:
+        patterns:
+          - "@deepseek-ai/*"
+          - "cordis*"
+          - "cosmokit"
+      build-and-test:
+        patterns:
+          - "vitest"
+          - "vite"
+          - "eslint*"
+          - "@antfu/*"
+          - "typescript"
+          - "tsdown"
+      types:
+        patterns:
+          - "@types/*"
+
+  - package-ecosystem: cargo
+    directory: /apps/desktop/src-tauri
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5

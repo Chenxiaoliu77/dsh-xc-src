@@ -290,6 +290,9 @@ jobs:
       - name: Test iOS signing and Beta review guards without credentials
         run: python3 -m unittest discover -s .github/scripts -p 'test_ios_*.py' -v
 
+      - name: Dependency CVE audit (production, critical)
+        run: pnpm audit --prod --audit-level critical
+
       - name: Type check sources before generating declarations
         run: pnpm run typecheck
 
