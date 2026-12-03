@@ -220,7 +220,7 @@ jobs:
       NIGHTLY_SHA: ${{ needs.prepare.outputs.source_ref }}
     steps:
       - name: Download build outputs
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: release-*
           # 放在 workspace 之外：下一步 actions/checkout 会清空 workspace 目录
