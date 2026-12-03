@@ -435,7 +435,7 @@ jobs:
       # 工具链固定到仓库验证过的版本（issue #1384）：@stable 会在任意一次运行时换
       # 版本，rustup 组件下载与校验随之抖动，日志里表现为莫名的 checksum 失败重试。
       - name: Install Rust 1.98.1
-        uses: dtolnay/rust-toolchain@1.98.1
+        uses: dtolnay/rust-toolchain@1.120.0
 
       - name: Setup Xcode
         if: runner.os == 'macOS'
