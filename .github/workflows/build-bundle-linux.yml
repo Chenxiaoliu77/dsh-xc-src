@@ -83,7 +83,7 @@ jobs:
         run: pnpm tauri build --bundles deb
 
       - name: Upload build outputs
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: release-bundle-linux
           path: apps/desktop/src-tauri/target/release/bundle/deb/*.deb

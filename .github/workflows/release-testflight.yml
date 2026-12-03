@@ -187,7 +187,7 @@ jobs:
         run: python3 .github/scripts/ios-testflight.py verify
 
       - name: Preserve verified signed IPA before upload
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ios-testflight-${{ env.VERSION }}-${{ env.BUILD_NUMBER }}
           path: ${{ env.SIGNING_ROOT }}/artifact/
