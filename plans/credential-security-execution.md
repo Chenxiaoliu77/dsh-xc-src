@@ -7,7 +7,7 @@
 
 | ID | 名称 | 优先级 | 验收检查 | 状态 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| Q1 | 凭据明文落盘 → 信封加密 | 高(must) | machines.json 中为 AES-256-GCM 密文；round-trip/篡改/惰性迁移单测绿；typecheck 0 error | done (verified) | crypto.ts 新增 54 行 + driver.ts 改 seal/unseal；crypto.test.ts 7/7 passed；全量 test 1004 passed|48 skipped；typecheck 0 error |
+| Q1 | 凭据明文落盘 → 信封加密 | 高(must) | machines.json 中为 AES-256-GCM 密文；round-trip/篡改/惰性迁移单测绿；公开 API state.save 端到端落盘密文；typecheck 0 error | done (verified) | crypto.ts 新增 54 行 + driver.ts 改 seal/unseal；crypto.test.ts 7/7 passed；state.credential.test.ts 2/2 passed（state.save→driver 全链路，磁盘断言 enc:v1: 且无明文，load 还原，历史明文自动加密回写）；全量 test 1006 passed|48 skipped（110 files passed|2 skipped）；typecheck 0 error |
 | Q6 | cookie Secure | 高 | gateway.ts source===tunnel 追加 Secure；tsc 0 error | done (verified) | 前轮 diff + typecheck 0 error |
 | Q7 | 端口校验 | 高 | schema step/min/max + routes/state 双守卫；test 全绿 | done (verified) | 前轮 diff + test 997 passed |
 | Q4 | 死代码清理 | 中 | barrel 17 exports→~0；净删 149 行；typecheck+test 绿 | done (verified) | 34 文件 diff，112+/261- |
@@ -26,6 +26,12 @@
 - 迁移：惰性迁移——读到历史明文原样交上层使用（不破坏存量连接），下次 save 自动加密回写。
 - 威胁模型（诚实边界）：防配置文件误提交/日志泄露/单文件备份泄露；不防同用户管理员（密钥与密文同权）。OS keychain（Windows DPAPI / macOS Keychain / Linux libsecret）是需 native 跨载体配合的 material decision，当前约束下（不构建、approval disabled）无法 verified，单独列为后续需用户选型的升级项——不静默丢弃。
 - 验收：crypto.test.ts 覆盖 round-trip / 篡改检测 / 密文无明文 / driver 落盘密文读回明文；测试 DSH_HOME 隔离，不触碰真实目录（testing.md D5）。
+
+## Q1 端到端契约验证（2026-12-03 补，recorded）
+- 缺口：crypto.test.ts 7 个用例 mock runtime 直接驱动 driver，证明原语正确但未走公开 API state.save→storage→driver，缺「应用真的加密凭据」直接证据。
+- 补测：新增 packages/builtin-plugin-remote/src/host/service/state.credential.test.ts（2 tests），mock dsh-tauri defineService 与 config/runtime(machineTable/stateDocumentPath)；用例1 经 state.save 存带 password/passphrase 机器，读磁盘断言 startsWith enc:v1: 且不含明文，state.load 断言还原；用例2 历史明文 machines.json 经 load 可读、随后 save 自动加密回写。
+- 验证：pnpm exec vitest run --project unit state.credential.test.ts → 2/2 passed；pnpm run typecheck → 0 error；pnpm run test:unit → 1006 passed|48 skipped（110 files passed|2 skipped），零回归。
+- 教训：driver.setItem/getItem 是 unstorage Driver 可选签名（TS2722/TS2554），测试需 cast；state.save 参数需满足 MachineProfile 全字段。
 
 ## 中断恢复锚点
 每步先读本台账 → 执行 → 跑验收 → 更新状态与证据。非重复动作（commit）前记录 intent。验收失败不标 done。
