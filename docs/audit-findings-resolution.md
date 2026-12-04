@@ -81,3 +81,20 @@
 
 - `docs/large-file-split-roadmap.md` 记录 R1（外移测试模块）+ R2（process.rs 1406→261 行，拆 ownership/termination/windows_inspect/orphan）+ R3（internal/mod.rs 1350→215 行，拆 coordinator/flight/install/diagnostics）均已实施并验证（cargo test 1161 passed 基线不变、CI `check-test-split.mjs` 守门）。R4 shim/build.rs 生产部分留待出现独立变更热点再拆。
 - 本轮 TS 侧最大文件为测试文件（`webview.test.tsx` 1696 / `webview-bridge.test.ts` 1200 / `runtime.test.ts` 1121），生产文件最大 `harness/store.ts` 1188 / `bootstrap.utils.ts` 1165 / `gateway.ts` 1025。均为既有稳定模块，本轮不新增拆分（改动面 > 收益），留作后续按变更热点触发。
+---
+
+## 2026-12-04 追加裁决（严格审查四条建议 / origin/main 定性 / 覆盖率阈值）
+
+### 严格审查报告四条建议闭环状态
+
+- 🔴高 origin/main 无 merge-base：见下条定性，本轮不删分支、不合并历史（不可逆 + 需维护者拍板）。
+- 🟡中 unwrap 2905 处：`docs/plans/task.md:81` 已有预算治理（3200/3214、production 11/25），本轮不制造 diff；门槛=CI 加 `cargo clippy -D unwrap_used`（仅 src/），production 计数渐进归零。
+- 🟡中 大文件：TS 侧最大为测试文件（`webview.test.tsx` 1696），生产最大 `harness/store.ts` 1188 / `bootstrap.utils.ts` 1165 / `gateway.ts` 1025；`docs/large-file-split-roadmap.md` R1–R3 已实施，本轮不新增拆分，按变更热点触发。
+- 🟢低 覆盖率阈值：已由 50/50/45/45 上调到 `{ lines: 52, statements: 52, functions: 48, branches: 46 }`（commit b1f7239）。实测 Lines 54.01 / Statements 53.86 / Functions 50.75 / Branches 48.7，留约 2pt 缓冲；`docs/ci-gates.md` 第 6 章同步更新。
+
+### origin/main 定性：品牌化发布并行线，非误操作分叉
+
+- 证据（`git log refs/remotes/origin/main --name-only` 现场实测）：12 个提交全部只触及 `brand/manifest.json`、`brand/svg|native-icons|text/*`、`README.md`、`push-to-private.mjs`、`scripts/apply-brand.mjs`、`scripts/sync-kernel.mjs`、`scripts/verify-brand.mjs`、`.github/workflows/release.yml`；根提交 `a1334fe feat: DSH XC branded build pipeline (Windows)`。`ci.yml:6` 触发分支 `[main, next]`。
+- 结构事实：root(source)=2c62064b…、root(origin/main)=a1334fe2…；`git merge-base` EXIT=1；left-right 70/12；双向 `is-ancestor` 均 EXIT=1。当前开发主线 `source` 与 `origin/source`、`src/main` 同指 `b1f7239`；`origin/main` 停在 `8e5f05a`。
+- 裁决：这是「功能开发线（source）+ 品牌化构建/发布线（origin/main）」刻意并存的分工，不是误操作产生的孤儿分支；证据不足以判其废弃（`release.yml` 仍以 main 为触发分支）。故不删、不合并、不改 upstream。
+- 重开门槛：维护者明确 `origin/main` 不再承担发版职责后，可 `git push origin --delete main`（删前留本地 `git branch backup/origin-main origin/main` 兜底）；若确认 main 为正式主线，则改为单向同步策略并统一 upstream。

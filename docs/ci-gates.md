@@ -65,5 +65,5 @@ node --input-type=module -e "import { readReleaseIdentity } from './scripts/rele
 
 - `.github/dependabot.yml` 覆盖三生态：npm（根目录，weekly/monday，open-pull-requests-limit 10，按 `dsh-runtime` / `build-and-test` / `types` 分组）、cargo（`/apps/desktop/src-tauri`，weekly/monday，limit 5）、github-actions（根目录，weekly/monday，limit 5）。
 - `.github/workflows/ci.yml` 的 `unit` job 在 typecheck 前新增 `Dependency CVE audit (production, critical)` step，命令 `pnpm audit --prod --audit-level critical`：只扫生产依赖、只卡 critical 级漏洞，避免 dev 依赖噪声让 CI 长期红灯。
-- `vitest.config.ts` 新增 coverage thresholds `{ lines: 50, statements: 50, functions: 45, branches: 45 }`；覆盖率低于阈值时 `pnpm exec vitest run --coverage` 非零退出。
+- `vitest.config.ts` coverage thresholds 初设 `{ lines: 50, statements: 50, functions: 45, branches: 45 }`；2026-12-04 按实测基线（Lines 54.01 / Statements 53.86 / Functions 50.75 / Branches 48.7）上调为 `{ lines: 52, statements: 52, functions: 48, branches: 46 }`（留约 2pt 缓冲）。覆盖率低于阈值时 `pnpm exec vitest run --coverage` 非零退出。
 - 本地核验：`pnpm exec vitest run --coverage`（阈值门禁离线可跑；`pnpm audit` 依赖 registry 可达，本机网络受限时以 CI runner 结果为准）。
