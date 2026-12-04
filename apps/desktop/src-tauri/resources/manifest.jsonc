@@ -120,6 +120,12 @@
         "spec": "dsh-tauri-notification",
         "name": "DSH Tauri Notification",
         "repo": "https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-notification"
+      },
+      {
+        "id": "dsh-purge-community",
+        "spec": "dsh-purge-community",
+        "name": "DSH Purge Community",
+        "repo": "https://github.com/kingcharleslzy-ai/dsh-purge"
       }
     ],
     "preset": [
