@@ -58,11 +58,12 @@ describe('remoteDocumentDriver 透明加密落盘', () => {
     const driver = remoteDocumentDriver()
     const setItem = driver.setItem as (key: string, value: string) => void
     const getItem = driver.getItem as (key: string) => string | null
-    const plain = JSON.stringify({ version: 1, enabled: true, machines: { m1: { password: 'pw' } } })
+    const secret = 'super-secret-pw-9911'
+    const plain = JSON.stringify({ version: 1, enabled: true, machines: { m1: { password: secret } } })
     setItem('state', plain)
     const raw = readFileSync(statePath.value, 'utf8')
     expect(raw.startsWith('enc:v1:')).toBe(true)
-    expect(raw).not.toContain('pw')
+    expect(raw).not.toContain(secret)
     expect(JSON.parse(getItem('state') as string)).toEqual(JSON.parse(plain))
   })
 

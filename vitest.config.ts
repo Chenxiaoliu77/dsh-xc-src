@@ -8,7 +8,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       exclude: ['**/node_modules/**', '**/dist/**', '**/target/**', '**/*.config.*', 'apps/desktop/src-tauri/**', 'apps/native/android/**', 'apps/native/ios/**'],
-      thresholds: { lines: 50, statements: 50, functions: 45, branches: 45 },
+      thresholds: { lines: 52, statements: 52, functions: 48, branches: 46 },
     },
   },
 })
