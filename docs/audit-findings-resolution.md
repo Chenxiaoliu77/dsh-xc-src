@@ -97,4 +97,6 @@
 - 证据（`git log refs/remotes/origin/main --name-only` 现场实测）：12 个提交全部只触及 `brand/manifest.json`、`brand/svg|native-icons|text/*`、`README.md`、`push-to-private.mjs`、`scripts/apply-brand.mjs`、`scripts/sync-kernel.mjs`、`scripts/verify-brand.mjs`、`.github/workflows/release.yml`；根提交 `a1334fe feat: DSH XC branded build pipeline (Windows)`。`ci.yml:6` 触发分支 `[main, next]`。
 - 结构事实：root(source)=2c62064b…、root(origin/main)=a1334fe2…；`git merge-base` EXIT=1；left-right 70/12；双向 `is-ancestor` 均 EXIT=1。当前开发主线 `source` 与 `origin/source`、`src/main` 同指 `b1f7239`；`origin/main` 停在 `8e5f05a`。
 - 裁决：这是「功能开发线（source）+ 品牌化构建/发布线（origin/main）」刻意并存的分工，不是误操作产生的孤儿分支；证据不足以判其废弃（`release.yml` 仍以 main 为触发分支）。故不删、不合并、不改 upstream。
-- 重开门槛：维护者明确 `origin/main` 不再承担发版职责后，可 `git push origin --delete main`（删前留本地 `git branch backup/origin-main origin/main` 兜底）；若确认 main 为正式主线，则改为单向同步策略并统一 upstream。
+- 发版活跃实证（2026-12-04 补，`gh api` 只读实测）：`release.yml` 配 `schedule: cron '*/10 * * * *'`（每 10 分钟）+ `push branches: [main]`；zuomian 仓最近 8 次 release.yml run 全部 `head_branch=main` / `status=completed` / `conclusion=success`，最近一次 `2026-12-03T18:17:21Z`。→ **origin/main 当前仍在活跃发版，是正式发布线，必须保留，不可删除**。
+- 结论更新：此前"证据不足以判废弃"升级为"证据确证在用"。`origin/main` 与 `source` 是「发布线 / 开发线」的稳定分工，无 merge-base 是两条独立流水线的预期形态，不是待修缺陷。
+- 重开门槛（仅在发版职责下线后才触发）：维护者确认 zuomian 仓停止 cron 定时发版后，才考虑 `git push origin --delete main`（删前留本地 `git branch backup/origin-main origin/main` 兜底）；在此之前保持现状。
