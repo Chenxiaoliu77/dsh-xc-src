@@ -379,8 +379,8 @@ catalogs:
       specifier: ^4.1.11
       version: 4.1.12
     anser:
-      specifier: 2.3.5
-      version: 2.3.5
+      specifier: 2.3.6
+      version: 2.3.6
     jsdom:
       specifier: ^26.1.0
       version: 26.1.0
@@ -619,7 +619,7 @@ importers:
         version: 4.1.12(vitest@4.1.12)
       anser:
         specifier: catalog:testing
-        version: 2.3.5
+        version: 2.3.6
       bumpp:
         specifier: catalog:release
         version: 12.3.0(patch_hash=2007a7c09adce12ed670faf2d2c7ccb8a1fc58d6ecda06b7ca5469fb9adf8ac3)
@@ -4698,8 +4698,8 @@ packages:
   anser@1.4.10:
     resolution: {integrity: sha512-hCv9AqTQ8ycjpSd3upOJd7vFwW1JaoYQ7tpham03GJ1ca8/65rqn0RpaWpItOAd6ylW9wAw6luXYPJIyPFVOww==}
 
-  anser@2.3.5:
-    resolution: {integrity: sha512-vcZjxvvVoxTeR5XBNJB38oTu/7eDCZlwdz32N1eNgpyPF7j/Z7Idf+CUwQOkKKpJ7RJyjxgLHCM7vdIK0iCNMQ==}
+  anser@2.3.6:
+    resolution: {integrity: sha512-isxDXhKcBDAQYCnFmpwAPr9SIRQkNOgBmJII8zBF/RxHwuYp4UE+9MY9rdboBCbZUCI6wKSThSQRmgvRNYU2tw==}
 
   ansi-escapes@4.3.2:
     resolution: {integrity: sha512-gKXj5ALrKWQLsYG9jlTRmR/xKluxHV+Z9QEwNIgCfM1/uwPMCuzVVnh5mwTd+OuBZcwSIMbqssNWRm1lE51QaQ==}
@@ -13386,7 +13386,7 @@ snapshots:
 
   anser@1.4.10: {}
 
-  anser@2.3.5: {}
+  anser@2.3.6: {}
 
   ansi-escapes@4.3.2:
     dependencies:
