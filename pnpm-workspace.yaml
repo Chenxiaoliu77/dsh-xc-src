@@ -291,11 +291,11 @@ catalogs:
     zustand: 4.4.7
   types:
     '@types/lodash-es': ^4.17.12
-    '@types/node': ^22.10.0
+    '@types/node': ^26.6.11
     '@types/qrcode': ^1.5.5
-    '@types/react': ^19.2.18
+    '@types/react': ^19.3.3
     '@types/react-dom': ^19.2.4
-    '@types/react-test-renderer': ^19.3.0
+    '@types/react-test-renderer': ^19.3.1
     '@types/semver': ^7.8.0
     '@types/ssh2': ^1.15.4
   ui:
