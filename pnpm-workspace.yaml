@@ -231,7 +231,7 @@ catalogs:
     expo-linking: 57.0.11
     expo-localization: 57.0.2
     expo-network: 57.0.2
-    expo-notifications: 57.0.21
+    expo-notifications: 58.1.11
     expo-router: 57.0.24
     expo-secure-store: 57.0.4
     expo-splash-screen: 57.0.9
