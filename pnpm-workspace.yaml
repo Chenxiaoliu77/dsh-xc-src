@@ -156,7 +156,7 @@ catalog:
   diff: 9.0.0
   dsh-h3: 0.2.1
   dsh-taiwind: ^0.3.6
-  h3: 2.0.1
+  h3: 2.0.8
   immer: 10.1.1
   pathe: ^2.0.3
   react-native-lucide: npm:lucide-react-native@1.50.0
